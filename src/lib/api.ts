@@ -172,6 +172,8 @@ export const auth = {
   },
 }
 
+export interface SignupProgress { id: string; email_confirmed: boolean; last_sign_in_at: string | null; has_about: boolean; has_id: boolean; has_student_card: boolean; has_selfie: boolean; has_momo: boolean }
+
 // ═══════════════════════════ files ═══════════════════════════
 export async function uploadFile(bucket: Bucket, file: File, name: string): Promise<string> {
   const u = must(await auth.user(), 'Sign in first')
@@ -677,7 +679,7 @@ const toDataUrlRaw = (f: File) => new Promise<string>((res) => { const r = new F
 
 // ═══════════════════════════ points & rewards (migration 0018) ═══════════════════════════
 const demoRewards = (): RewardItem[] => [
-  { id: uid(), name: 'GHS 10 airtime', description: 'Sent to your phone on any network.', image_url: null, vendor: 'Any network', category: 'airtime', points_cost: 100, stock: null, active: true, created_at: now() },
+  { id: uid(), name: 'GHS 10 airtime', description: 'Sent to your phone on any network.', image_url: null, vendor: 'Any network', category: 'airtime', points_cost: 20, stock: null, active: true, created_at: now() },
   { id: uid(), name: '2GB data bundle', description: 'Valid for 30 days.', image_url: null, vendor: 'MTN', category: 'airtime', points_cost: 150, stock: 20, active: true, created_at: now() },
   { id: uid(), name: 'Gigotter tote bag', description: 'Sturdy canvas tote with the otter on it.', image_url: null, vendor: 'Gigotter', category: 'product', points_cost: 400, stock: 3, active: true, created_at: now() },
   { id: uid(), name: 'Lunch voucher', description: 'One meal at a partner campus café.', image_url: null, vendor: '[Partner café]', category: 'voucher', points_cost: 250, stock: 10, active: true, created_at: now() },
@@ -1022,6 +1024,31 @@ export const admin = {
       files += batch.length; bytes += batch.reduce((a, x) => a + x.bytes, 0)
     }
     return { files, bytes }
+  },
+  /** Where each unverified member stopped in sign-up (migration 0024). */
+  async signupProgress(): Promise<SignupProgress[]> {
+    if (DEMO) return db().profiles.filter((p) => p.role !== 'admin' && (p.kyc_status === 'unverified' || p.kyc_status === 'rejected')).map((p) => ({
+      id: p.id, email_confirmed: true, last_sign_in_at: null,
+      has_about: !!(p.full_name && p.phone && p.date_of_birth), has_id: !!p.id_card_path, has_student_card: !!p.student_card_path, has_selfie: !!p.selfie_path, has_momo: !!(p.momo_number && p.momo_name),
+    }))
+    const { data, error } = await sb!.rpc('admin_signup_progress')
+    fail(error); return (data ?? []) as SignupProgress[]
+  },
+  /** Unverified members (email confirmed) not yet sent the "finish your sign-up" reminder. */
+  async finishSignupEmailsPending(): Promise<number> {
+    if (DEMO) { const d = db() as DemoDB & { finishEmailed?: string[] }; return d.profiles.filter((p) => p.role !== 'admin' && p.kyc_status === 'unverified' && p.email && !(d.finishEmailed ?? []).includes(p.id)).length }
+    const { data, error } = await sb!.rpc('admin_finish_signup_emails_pending')
+    fail(error); return data as number
+  },
+  async sendFinishSignupEmails(limit = 20): Promise<{ sent: number; remaining: number }> {
+    if (DEMO) {
+      const d = db() as DemoDB & { finishEmailed?: string[] }; d.finishEmailed ??= []
+      const waiting = d.profiles.filter((p) => p.role !== 'admin' && p.kyc_status === 'unverified' && p.email && !d.finishEmailed!.includes(p.id))
+      waiting.slice(0, limit).forEach((p) => d.finishEmailed!.push(p.id)); save()
+      return { sent: Math.min(limit, waiting.length), remaining: Math.max(0, waiting.length - limit) }
+    }
+    const { data, error } = await sb!.rpc('admin_send_finish_signup_emails', { p_limit: limit })
+    fail(error); return data as { sent: number; remaining: number }
   },
   /** Verified members not yet emailed about the daily login point. */
   async dailyPointsEmailsPending(): Promise<number> {

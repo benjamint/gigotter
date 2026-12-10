@@ -34,6 +34,7 @@ export default function Rewards({ profiles }: { profiles: Profile[] }) {
 
       <WelcomeCard />
       <DailyCard />
+      <FinishSignupCard />
 
       <section>
         <h2 className="text-xl font-semibold">Reward requests</h2>
@@ -106,6 +107,33 @@ function WelcomeCard() {
         </div>
       </div>
       {n > 0 && <button className="btn-brand btn-sm shrink-0" disabled={busy} onClick={send}>{busy ? <Spinner /> : <Mail className="h-4 w-4" />}Send next {Math.min(20, n)} emails</button>}
+    </div>
+  )
+}
+
+/** Remind people who started signing up (and confirmed their email) to finish verification. Each person gets it once. */
+function FinishSignupCard() {
+  const toast = useToast()
+  const pending = useAsync(() => admin.finishSignupEmailsPending(), [])
+  const [busy, setBusy] = useState(false)
+  const send = async () => {
+    setBusy(true)
+    try { const r = await admin.sendFinishSignupEmails(20); toast(`Sent ${r.sent} reminder${r.sent === 1 ? '' : 's'}. ${r.remaining} still to go`); pending.reload() }
+    catch (e: any) { toast(e.message, 'err') } finally { setBusy(false) }
+  }
+  const n = pending.data ?? 0
+  return (
+    <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-start gap-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"><Mail className="h-5 w-5" /></span>
+        <div>
+          <div className="font-semibold">“Finish your sign-up” reminder</div>
+          <div className="text-sm text-ink-muted">For people who confirmed their email but haven’t finished verifying. Tells them it takes 5 minutes and they get {points(WELCOME_POINTS)} (₵10 airtime) once approved.</div>
+          {pending.error ? <div className="mt-1 text-sm text-ink-soft">Run migration <b>0024_finish_signup.sql</b> to turn this on.</div>
+            : <div className="mt-1 text-sm font-medium text-ink">{n ? `${n} ${n === 1 ? 'person hasn’t' : 'people haven’t'} had this reminder yet.` : 'Everyone who can get it has been reminded.'}</div>}
+        </div>
+      </div>
+      {!pending.error && n > 0 && <button className="btn-brand btn-sm shrink-0" disabled={busy} onClick={send}>{busy ? <Spinner /> : <Mail className="h-4 w-4" />}Email the next {Math.min(20, n)}</button>}
     </div>
   )
 }

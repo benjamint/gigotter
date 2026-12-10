@@ -10,22 +10,23 @@ import OtterCard from '../components/OtterCard'
 import { ago, coverFor, isPoints, money, points, timeLeft, plural } from '../lib/format'
 import { subTitle } from '../lib/forms'
 import { WELCOME_POINTS, type KycStatus, type PointsEntry } from '../lib/types'
+import { verifyProgress } from '../lib/verifySteps'
 import { useAsync, useSession } from '../lib/session'
 
 /** First thing on the dashboard: the member's Otter Card with their points, and the next step. */
-function RewardsTile({ kyc, data, name, code }: { kyc: KycStatus; data: { balance: number; entries: PointsEntry[] } | null; name: string; code: string }) {
+function RewardsTile({ kyc, data, name, code, progress }: { kyc: KycStatus; data: { balance: number; entries: PointsEntry[] } | null; name: string; code: string; progress?: { done: number; total: number } }) {
   const verified = kyc === 'verified'
   if (!data) return <div className="mx-auto mt-6 aspect-[85.6/54] w-[84%] max-w-[30rem] animate-pulse rounded-[15px] bg-brand-50 sm:mx-0 sm:w-full" />
   const { balance, entries } = data
   const welcomeOnly = entries.length === 1 && entries[0].kind === 'welcome'
   const state = balance > 0 ? 'has' : verified ? 'empty' : kyc === 'pending' ? 'review' : 'unverified'
-  const cta = state === 'has' ? { to: '/rewards', label: 'Spend in Rewards' } : state === 'empty' ? { to: '/gigs', label: 'Find points gigs' } : state === 'unverified' ? { to: '/verify', label: 'Verify now' } : null
+  const cta = state === 'has' ? { to: '/rewards', label: 'Spend in Rewards' } : state === 'empty' ? { to: '/gigs', label: 'Find points gigs' } : state === 'unverified' ? { to: '/verify', label: progress?.done ? 'Finish verification' : 'Verify now' } : null
   const head = state === 'has' ? (welcomeOnly ? '🎁 Your welcome bonus is on your card' : 'Your points are ready to spend')
-    : state === 'empty' ? 'Your card is ready for more' : state === 'review' ? 'Verification in review' : 'Activate your Otter Card'
+    : state === 'empty' ? 'Your card is ready for more' : state === 'review' ? 'Verification in review' : progress?.done ? 'You’re almost there' : 'Activate your Otter Card'
   const note = state === 'has' ? 'Swap your points for airtime, vouchers and Gigotter merch in Rewards.'
     : state === 'empty' ? 'Get 1 point every day you log in, and more on points gigs. Spend them in Rewards.'
     : state === 'review' ? `Hang tight, usually under 24 hours. Your ${WELCOME_POINTS} welcome points arrive as soon as you’re approved.`
-    : `Get verified and we’ll add ${WELCOME_POINTS} welcome points to your card, plus 1 point every day you log in.`
+    : `${progress?.done ? `You’re ${progress.done} of ${progress.total} steps done. ` : ''}Finish verifying (about 5 minutes) and get ${WELCOME_POINTS} points, enough for ₵10 airtime, plus 1 point every day you log in.`
   return (
     <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="mt-6 grid items-center gap-6 rounded-[32px] bg-white p-4 shadow-[0_20px_50px_-36px_rgba(16,41,31,.45)] ring-1 ring-line sm:p-6 md:grid-cols-[minmax(0,30rem),1fr] md:gap-10">
@@ -75,7 +76,7 @@ export default function Me() {
         )}
       </div>
 
-      <RewardsTile kyc={profile.kyc_status} data={pts.data?.[0] ?? null} name={profile.full_name || 'Gigotter member'} code={`OTTER · ${(profile.referral_code || profile.id.slice(0, 6)).toUpperCase()}`} />
+      <RewardsTile progress={profile ? verifyProgress(profile) : undefined} kyc={profile.kyc_status} data={pts.data?.[0] ?? null} name={profile.full_name || 'Gigotter member'} code={`OTTER · ${(profile.referral_code || profile.id.slice(0, 6)).toUpperCase()}`} />
 
       {profile.kyc_status !== 'verified' && profile.kyc_status !== 'pending' && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-ink p-5 bg-brand-50`}>

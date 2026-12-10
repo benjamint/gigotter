@@ -1,15 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Check, Clock, IdCard, Lock, ShieldCheck, Smartphone, User, GraduationCap, Camera } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check, Clock, Gift, IdCard, Lock, ShieldCheck, Smartphone, User, GraduationCap, Camera } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { FileDrop, SelfieCam } from '../components/Upload'
 import { PageLoader, Spinner, useToast } from '../components/ui'
 import { fileUrl, updateMyProfile, uploadFile } from '../lib/api'
 import { useSession } from '../lib/session'
 import { scrollToEl, useScrollIntoViewOn } from '../lib/scroll'
-import { GENDERS, MOMO_PROVIDERS, WORK_STATUSES, type AccountType } from '../lib/types'
+import { GENDERS, MOMO_PROVIDERS, WELCOME_POINTS, WORK_STATUSES, type AccountType } from '../lib/types'
 import { accountOf, ageOf } from '../lib/audience'
 import PickOrOther from '../components/PickOrOther'
+import { stepsDone, type StepKey } from '../lib/verifySteps'
 import { PROGRAMMES, SCHOOLS } from '../lib/schools'
 
 const ALL_STEPS = [
@@ -19,10 +20,12 @@ const ALL_STEPS = [
   { key: 'selfie', label: 'Selfie', icon: Camera },
   { key: 'momo', label: 'Get paid', icon: Smartphone },
 ] as const
-type StepKey = (typeof ALL_STEPS)[number]['key']
 /** Non-students verify with a Ghana Card and selfie only: no student card step. */
 const stepsFor = (t: AccountType) => ALL_STEPS.filter((s) => t === 'student' || s.key !== 'student')
 const MIN_AGE: Record<AccountType, number> = { student: 16, general: 18 }
+const PHOTO_COL = { id: 'id_card_path', student: 'student_card_path', selfie: 'selfie_path' } as const
+const PHOTO_NAME = { id: 'id-card', student: 'student-card', selfie: 'selfie' } as const
+type PhotoKey = keyof typeof PHOTO_COL
 
 export default function Verify() {
   const { user, profile, loading, refresh } = useSession()
@@ -35,11 +38,23 @@ export default function Verify() {
   const [acct, setAcct] = useState<AccountType>('student')
   const [files, setFiles] = useState<{ id: File | null; student: File | null; selfie: File | null }>({ id: null, student: null, selfie: null })
   const [prev, setPrev] = useState<{ id?: string | null; student?: string | null; selfie?: string | null }>({})
+  // photos already uploaded and saved on the profile (so submit doesn't upload them again)
+  const uploaded = useRef<Partial<Record<PhotoKey, File>>>({})
+  const [saving, setSaving] = useState(false)
+  const [savedAt, setSavedAt] = useState<number | null>(null)
+  const [resumed, setResumed] = useState(false)
 
   useEffect(() => {
     if (!profile) return
     setF((x) => ({ ...x, ...Object.fromEntries(Object.keys(x).map((k) => [k, (profile as any)[k] ?? (x as any)[k]])) }))
     setAcct(accountOf(profile))
+    // come back to the first step they haven't finished
+    if (profile.kyc_status === 'unverified') {
+      const done = stepsDone(profile), steps = stepsFor(accountOf(profile))
+      const first = steps.findIndex((s) => !done[s.key])
+      const at = first === -1 ? steps.length - 1 : first
+      if (at > 0) { setStep(at); setResumed(true) }
+    }
     Promise.all([fileUrl('kyc', profile.id_card_path), fileUrl('kyc', profile.student_card_path), fileUrl('kyc', profile.selfie_path)])
       .then(([id, student, selfie]) => setPrev({ id, student, selfie }))
   }, [profile?.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -70,16 +85,38 @@ export default function Verify() {
   const valid = STEPS.map((x) => checks[x.key])
   const cur = STEPS[Math.min(step, STEPS.length - 1)].key
   const go = (d: number) => { setDir(d); setStep((s) => Math.min(STEPS.length - 1, Math.max(0, s + d))) }
+  const doneCount = valid.filter(Boolean).length
+
+  /** The details typed so far, tidied for saving. */
+  const details = () => {
+    const patch: Record<string, any> = { ...f, account_type: acct, gender: f.gender || null, work_status: isStudent ? 'student' : f.work_status || null,
+      date_of_birth: f.date_of_birth || null, occupation: f.occupation.trim() || null }
+    if (!isStudent) Object.assign(patch, { school: null, programme: null, study_year: null, student_id_number: null })
+    return patch
+  }
+  /** Upload a step's photo once, and return the patch that saves its path. */
+  const photoPatch = async (k: PhotoKey) => {
+    const file = files[k]
+    if (!file || uploaded.current[k] === file) return {}
+    const path = await uploadFile('kyc', file, PHOTO_NAME[k])
+    uploaded.current[k] = file
+    return { [PHOTO_COL[k]]: path }
+  }
+  /** Save this step now, so nothing is lost if they leave. A failed save never blocks them: submit tries again. */
+  const next = async () => {
+    setSaving(true)
+    try {
+      const patch: Record<string, any> = cur === 'about' || cur === 'momo' ? details() : (cur in PHOTO_COL ? await photoPatch(cur as PhotoKey) : {})
+      if (Object.keys(patch).length) { await updateMyProfile(patch); setSavedAt(Date.now()) }
+    } catch { /* kept in this page; saved on submit */ } finally { setSaving(false) }
+    go(1)
+  }
 
   const submit = async () => {
     setBusy(true)
     try {
-      const patch: Record<string, any> = { ...f, account_type: acct, gender: f.gender || null, work_status: isStudent ? 'student' : f.work_status || null,
-        date_of_birth: f.date_of_birth || null, occupation: f.occupation.trim() || null }
-      if (!isStudent) Object.assign(patch, { school: null, programme: null, study_year: null, student_id_number: null })
-      if (files.id) patch.id_card_path = await uploadFile('kyc', files.id, 'id-card')
-      if (files.student) patch.student_card_path = await uploadFile('kyc', files.student, 'student-card')
-      if (files.selfie) patch.selfie_path = await uploadFile('kyc', files.selfie, 'selfie')
+      const patch: Record<string, any> = details()
+      for (const k of Object.keys(PHOTO_COL) as PhotoKey[]) Object.assign(patch, await photoPatch(k))
       patch.kyc_status = 'pending'
       patch.kyc_submitted_at = new Date().toISOString()
       await updateMyProfile(patch)
@@ -93,6 +130,13 @@ export default function Verify() {
       <div className="eyebrow">Verification</div>
       <h1 className="mt-4 text-[clamp(2.2rem,5vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.04em]">Verify your <span className="em">identity</span></h1>
       <p className="mt-3 flex items-center gap-2 text-sm text-ink-muted"><Lock className="h-4 w-4" />Your documents are encrypted and seen only by the Gigotter verification team.</p>
+      <div className="mt-5 flex items-start gap-3 rounded-2xl bg-[#FDF3D3] p-4 text-sm text-ink">
+        <Gift className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
+        <div>
+          <b className="font-semibold">Finish in about 5 minutes and get {WELCOME_POINTS} points</b>, enough for ₵10 airtime, as soon as you’re approved.
+          <span className="mt-0.5 block text-ink-soft">{doneCount} of {STEPS.length} steps done{resumed ? ' · welcome back, your progress is saved' : ' · we save as you go, so you can finish later'}</span>
+        </div>
+      </div>
       {profile.kyc_status === 'rejected' && profile.kyc_note && (
         <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"><b className="font-medium">Please update your details:</b> {profile.kyc_note}</div>
       )}
@@ -190,7 +234,10 @@ export default function Verify() {
         <div className="mt-8 flex items-center justify-between gap-3">
           <button onClick={() => go(-1)} disabled={step === 0} className="btn-ghost btn-sm"><ArrowLeft className="h-4 w-4" />Back</button>
           {step < STEPS.length - 1
-            ? <button onClick={() => go(1)} disabled={!valid[step]} className="btn-primary">Next <ArrowRight className="h-4 w-4" /></button>
+            ? <div className="flex items-center gap-3">
+                {savedAt && !saving && <span className="hidden items-center gap-1 text-xs text-ink-muted sm:inline-flex"><Check className="h-3.5 w-3.5 text-brand-600" />Saved</span>}
+                <button onClick={next} disabled={!valid[step] || saving} className="btn-primary">{saving ? <Spinner /> : <>Next <ArrowRight className="h-4 w-4" /></>}</button>
+              </div>
             : <button onClick={submit} disabled={!valid.every(Boolean) || busy} className="btn-brand">{busy ? <Spinner /> : <>Submit for review <Check className="h-4 w-4" /></>}</button>}
         </div>
       </div>

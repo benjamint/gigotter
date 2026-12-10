@@ -3,7 +3,7 @@ import { ArrowRight, BarChart3, HardDrive, Gift, Check, Download, Edit3, Inbox, 
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { CountUp, Empty, KycPill, Modal, PageLoader, Spinner, SubPill, useToast } from '../../components/ui'
-import { admin, deleteListing, deleteTestimonial, fileUrl, listListings, listTestimonials, saveTestimonial } from '../../lib/api'
+import { admin, type SignupProgress, deleteListing, deleteTestimonial, fileUrl, listListings, listTestimonials, saveTestimonial } from '../../lib/api'
 import Photo from '../../components/Photo'
 import { ago, coverFor, money, payLine, points, spotsLeft, timeLeft, plural } from '../../lib/format'
 import { useAsync, useSession } from '../../lib/session'
@@ -246,6 +246,16 @@ function Students({ profiles, reload }: { profiles: Profile[]; reload: () => voi
   const [t, setT] = useState<'all' | 'student' | 'general'>('all')
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<Profile | null>(null)
+  const prog = useAsync(() => admin.signupProgress().catch(() => null), [profiles])
+  const byId = useMemo(() => new Map((prog.data ?? []).map((x) => [x.id, x])), [prog.data])
+  const members = profiles.filter((p) => p.role !== 'admin')
+  const funnel = prog.data ? [
+    ['Signed up', members.length],
+    ['Confirmed email', members.length - prog.data.filter((x) => !x.email_confirmed).length],
+    ['Started verifying', members.filter((p) => p.kyc_status !== 'unverified' || (byId.get(p.id) && (byId.get(p.id)!.has_about || byId.get(p.id)!.has_id))).length],
+    ['Submitted', members.filter((p) => p.kyc_status !== 'unverified').length],
+    ['Verified', members.filter((p) => p.kyc_status === 'verified').length],
+  ] as const : null
   const list = profiles.filter((p) => (f === 'all' || p.kyc_status === f) && (t === 'all' || accountOf(p) === t) && (!q || `${p.full_name} ${p.email} ${p.school} ${p.phone}`.toLowerCase().includes(q.toLowerCase())))
   return (
     <div>
@@ -260,6 +270,18 @@ function Students({ profiles, reload }: { profiles: Profile[]; reload: () => voi
           ))}
         </div>
       </div>
+      {funnel && (
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Sign-up funnel">
+          {funnel.map(([k, n], i) => (
+            <div key={k} className="rounded-2xl bg-paper p-3">
+              <div className="text-xs text-ink-muted">{i + 1}. {k}</div>
+              <div className="figure text-2xl">{n}</div>
+              {i > 0 && <div className="text-[11px] text-ink-muted">{Math.round((n / Math.max(funnel[i - 1][1], 1)) * 100)}% of previous</div>}
+            </div>
+          ))}
+        </div>
+      )}
+      {prog.data === null && !prog.loading && <p className="mt-3 text-xs text-ink-muted">Run migration <b>0024_finish_signup.sql</b> to see where unverified people stopped.</p>}
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead className="border-b-2 border-line text-left text-xs uppercase tracking-wider text-ink-muted"><tr><th className="p-4">Student</th><th>School / work</th><th>MoMo</th><th>Joined</th><th>Status</th><th className="p-4" /></tr></thead>
@@ -272,7 +294,7 @@ function Students({ profiles, reload }: { profiles: Profile[]; reload: () => voi
                   : <><div>{p.school ?? '—'}</div><div className="text-xs text-ink-muted">{p.programme} {p.study_year}</div></>}</td>
                 <td><div>{p.momo_number ?? '—'}</div><div className="text-xs text-ink-muted">{p.momo_provider}</div></td>
                 <td className="text-ink-muted">{ago(p.created_at)}</td>
-                <td><KycPill s={p.kyc_status} />{(p.kyc_status === 'verified' || p.kyc_status === 'rejected') && <EmailNote at={p.kyc_email_sent_at} />}</td>
+                <td><KycPill s={p.kyc_status} />{(p.kyc_status === 'verified' || p.kyc_status === 'rejected') && <EmailNote at={p.kyc_email_sent_at} />}{p.kyc_status === 'unverified' && byId.get(p.id) && <SignupStage x={byId.get(p.id)!} student={accountOf(p) === 'student'} />}</td>
                 <td className="p-4 text-right"><button onClick={() => setSel(p)} className="btn-ghost btn-sm">{p.kyc_status === 'pending' ? 'Review' : 'View'}</button></td>
               </tr>
             ))}
@@ -283,6 +305,14 @@ function Students({ profiles, reload }: { profiles: Profile[]; reload: () => voi
       <KycReview p={sel} onClose={() => setSel(null)} onDone={() => { setSel(null); reload() }} onEmailed={(at) => { setSel((x) => (x ? { ...x, kyc_email_sent_at: at } : x)); reload() }} />
     </div>
   )
+}
+
+/** Where an unverified member stopped: email, not started, or which steps are done. */
+function SignupStage({ x, student }: { x: SignupProgress; student: boolean }) {
+  if (!x.email_confirmed) return <div className="mt-1 text-xs font-medium text-clay-600">Email not confirmed</div>
+  const steps: [string, boolean][] = [['About', x.has_about], ['ID', x.has_id], ...(student ? [['Student card', x.has_student_card] as [string, boolean]] : []), ['Selfie', x.has_selfie], ['MoMo', x.has_momo]]
+  if (!steps.some(([, ok]) => ok)) return <div className="mt-1 text-xs text-ink-muted">Confirmed, hasn’t started{x.last_sign_in_at ? ` · last in ${ago(x.last_sign_in_at)}` : ''}</div>
+  return <div className="mt-1 text-xs text-ink-muted">Started: {steps.map(([k, ok]) => `${k} ${ok ? '✓' : '–'}`).join('  ')}</div>
 }
 
 function EmailNote({ at }: { at?: string | null }) {

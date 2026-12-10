@@ -1,3 +1,12 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /admin-invite
+Disallow: /me
+Disallow: /verify
+Disallow: /login
+Disallow: /reset-password
+Disallow: /s/
+Disallow: /api/
+
+Sitemap: https://gigotter.com/sitemap.xml

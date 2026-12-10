@@ -7,6 +7,7 @@ import { accountOf, audienceAllows, audienceMessage, audienceOf } from './audien
 import { dayLabel, sessionsOf, todayGhana } from './sessions'
 import { checkDoc, checkImage, safeExt } from './security'
 import { MAX_VIDEO_MB, uploadHeldVideos } from './video'
+import { SETTINGS_DEFAULTS, type SeoPage, type SeoSettings } from './seoDefaults'
 
 const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -41,6 +42,8 @@ interface DemoDB {
   redemptions?: Redemption[]
   pointsLedger?: PointsEntry[]
   adminInvites?: (AdminInvite & { token: string })[]
+  seoPages?: SeoRow[]
+  seoSettings?: SeoSettings
 }
 const KEY_DB = 'gigotter-demo-v2'
 const uid = () => crypto.randomUUID()
@@ -1206,4 +1209,45 @@ export async function acceptAdminInvite(token: string) {
   }
   const { error } = await sb!.rpc('accept_admin_invite', { p_token: token })
   fail(error)
+}
+
+// ═══════════════════════════ SEO (Admin › SEO) ═══════════════════════════
+export type SeoRow = Omit<SeoPage, 'label'> & { updated_at?: string }
+const SEO_COLS = 'path,title,description,keywords,noindex,updated_at'
+const SET_COLS = 'google_verification,bing_verification,phone,email,street,city,region,social,updated_at'
+export const seo = {
+  /** Saved overrides only; pages without a row use the suggested text in seoDefaults. Anyone can read these. */
+  async pages(): Promise<SeoRow[]> {
+    if (DEMO) return [...(db().seoPages ?? [])]
+    const { data, error } = await sb!.from('seo_pages').select(SEO_COLS)
+    if (error) return [] // table not created yet: fall back to the suggestions
+    return (data ?? []) as SeoRow[]
+  },
+  async savePage(r: SeoRow) {
+    const row = { path: r.path, title: r.title.trim(), description: r.description.trim(), keywords: r.keywords.trim(), noindex: !!r.noindex, updated_at: now() }
+    if (DEMO) { const d = db(); d.seoPages = [...(d.seoPages ?? []).filter((x) => x.path !== r.path), row]; return save() }
+    const { error } = await sb!.from('seo_pages').upsert(row)
+    fail(error)
+  },
+  async resetPage(path: string) {
+    if (DEMO) { const d = db(); d.seoPages = (d.seoPages ?? []).filter((x) => x.path !== path); return save() }
+    const { error } = await sb!.from('seo_pages').delete().eq('path', path)
+    fail(error)
+  },
+  async settings(): Promise<SeoSettings> {
+    if (DEMO) return { ...SETTINGS_DEFAULTS, ...(db().seoSettings ?? {}) }
+    const { data } = await sb!.from('seo_settings').select(SET_COLS).eq('id', 1).maybeSingle()
+    return { ...SETTINGS_DEFAULTS, ...(data ?? {}) }
+  },
+  async saveSettings(s: SeoSettings) {
+    const blank = (v?: string | null) => (v && v.trim() ? v.trim() : null)
+    const row = {
+      google_verification: blank(s.google_verification), bing_verification: blank(s.bing_verification),
+      phone: blank(s.phone), email: blank(s.email), street: blank(s.street), city: blank(s.city), region: blank(s.region),
+      social: (s.social ?? []).map((x) => x.trim()).filter(Boolean).slice(0, 10),
+    }
+    if (DEMO) { db().seoSettings = row; return save() }
+    const { error } = await sb!.from('seo_settings').update({ ...row, updated_at: now() }).eq('id', 1)
+    fail(error)
+  },
 }

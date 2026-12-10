@@ -3,7 +3,8 @@ import { ScrollProgress } from './motion'
 import { BadgeCheck, ChevronDown, Gift, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { DEMO, auth, resetDemo } from '../lib/api'
+import { DEMO, auth, resetDemo, seo } from '../lib/api'
+import { headForPath, setSeoRows } from '../lib/head'
 import { useSession } from '../lib/session'
 import DailyPoint from './DailyPoint'
 import { forgetInvite, pendingInvite } from '../pages/AdminInvite'
@@ -35,6 +36,10 @@ export default function Layout() {
   const loc = useLocation()
   const nav = useNavigate()
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
+  // page title and search settings for each page (Admin › SEO overrides load once in the background)
+  const [seoReady, setSeoReady] = useState(0)
+  useEffect(() => { seo.pages().then((r) => { setSeoRows(r); setSeoReady(1) }).catch(() => {}) }, [])
+  useEffect(() => { headForPath(loc.pathname) }, [loc.pathname, seoReady])
   // someone who opened an admin invite, then signed up and confirmed their email, lands back on the invite
   useEffect(() => {
     if (!user || !profile || profile.role === 'admin' || loc.pathname === '/admin-invite') return

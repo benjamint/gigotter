@@ -1,0 +1,87 @@
+/**
+ * Suggested search titles and descriptions for each public page, written for people searching in Ghana
+ * (especially businesses). Admins can change them in Admin › SEO; these are the starting point and the fallback.
+ * Shared by the website and the server functions in /api, so keep it free of browser-only code.
+ */
+export interface SeoPage { path: string; label: string; title: string; description: string; keywords: string; noindex?: boolean }
+
+export const SITE = 'https://gigotter.com'
+
+export const SEO_DEFAULTS: SeoPage[] = [
+  {
+    path: '/', label: 'Home',
+    title: 'Gigotter: field agents, surveys & paid gigs in Ghana',
+    description: 'Hire verified field agents anywhere in Ghana for customer sign-ups, surveys, store visits and focus groups. Students and young people earn to mobile money.',
+    keywords: 'field agents Ghana, gig work Ghana, market research Ghana, paid gigs Accra, student jobs Ghana',
+  },
+  {
+    path: '/business', label: 'For businesses',
+    title: 'Hire field agents & do market research in Ghana | Gigotter',
+    description: 'Get customers signed up, surveys done and shops visited across Ghana: Accra, Kumasi, Takoradi, Tamale and more. Verified agents, GPS-checked proof, pay only for results.',
+    keywords: 'hire field agents Ghana, market research company Ghana, survey data collection Accra, customer onboarding agents, focus groups Ghana, mystery shopping Ghana, brand activation Accra, retail audit Ghana',
+  },
+  {
+    path: '/gigs', label: 'Open gigs',
+    title: 'Paid gigs & part-time jobs in Ghana | Gigotter',
+    description: 'Find paid small jobs from real businesses in Ghana: surveys, customer sign-ups, focus groups and interviews. Get verified in 5 minutes and get paid to MoMo.',
+    keywords: 'part-time jobs Ghana, paid gigs Accra, student jobs Ghana, earn money online Ghana, side hustle Ghana, jobs in Kumasi',
+  },
+  {
+    path: '/brief', label: 'Post a brief',
+    title: 'Get a quote for field work in Ghana | Gigotter',
+    description: 'Tell us what you need done (sign-ups, surveys, store checks, interviews) and where in Ghana. We reply with a plan and a price within one working day.',
+    keywords: 'field work quote Ghana, outsource surveys Ghana, data collection services Ghana, hire promoters Accra',
+  },
+  {
+    path: '/rewards', label: 'Rewards',
+    title: 'Rewards: swap Gigotter points for airtime & data',
+    description: 'Earn Gigotter points every day you log in and on points gigs, then swap them for airtime, data bundles and Gigotter merch.',
+    keywords: 'free airtime Ghana, earn data bundles, Gigotter points',
+  },
+  {
+    path: '/signup', label: 'Sign up',
+    title: 'Join Gigotter: get paid for small jobs in Ghana',
+    description: 'Sign up in 2 minutes, get verified with your Ghana Card, and start doing paid gigs for real businesses. Paid to mobile money.',
+    keywords: 'sign up Gigotter, gig jobs Ghana, earn money Ghana',
+  },
+  { path: '/privacy', label: 'Privacy', title: 'Privacy policy | Gigotter', description: 'How Gigotter collects, uses and protects your information.', keywords: '' },
+  { path: '/terms', label: 'Terms', title: 'Terms of use | Gigotter', description: 'The terms for using Gigotter as a member or a business.', keywords: '' },
+]
+
+/** Pages search engines should never index (private, per-person or admin). */
+export const PRIVATE_PATHS = ['/admin', '/me', '/verify', '/login', '/reset-password', '/admin-invite', '/s/']
+
+export const seoFor = (path: string, rows: Omit<SeoPage, 'label'>[] = []) =>
+  rows.find((r) => r.path === path) ?? SEO_DEFAULTS.find((r) => r.path === path) ?? null
+
+/** Site-wide details used in search results and the Google knowledge panel. */
+export interface SeoSettings {
+  google_verification?: string | null
+  bing_verification?: string | null
+  phone?: string | null
+  email?: string | null
+  street?: string | null
+  city?: string | null
+  region?: string | null
+  social?: string[] | null
+}
+export const SETTINGS_DEFAULTS: SeoSettings = { email: 'hello@gigotter.com', city: 'Accra', region: 'Greater Accra', social: [] }
+
+/** schema.org Organization: tells Google who Gigotter is and where it serves. */
+export function orgJsonLd(s: SeoSettings) {
+  const x = { ...SETTINGS_DEFAULTS, ...strip(s) }
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Gigotter',
+    url: SITE,
+    logo: `${SITE}/icon-512.png`,
+    description: 'Gigotter connects businesses in Ghana with verified field agents for customer sign-ups, surveys, store visits, interviews and focus groups.',
+    areaServed: { '@type': 'Country', name: 'Ghana' },
+    address: { '@type': 'PostalAddress', addressCountry: 'GH', addressLocality: x.city || 'Accra', addressRegion: x.region || undefined, streetAddress: x.street || undefined },
+    contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: x.email || undefined, telephone: x.phone || undefined, areaServed: 'GH', availableLanguage: ['English'] },
+    sameAs: (x.social ?? []).filter((u) => /^https:\/\//.test(u)),
+  }
+}
+
+const strip = <T extends object>(o: T) => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v != null && v !== '')) as Partial<T>

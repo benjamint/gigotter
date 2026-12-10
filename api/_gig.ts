@@ -6,9 +6,10 @@ export type Gig = {
   rate: number; currency: string; pay_model: 'per_unit' | 'fixed'; unit_label: string; units_per_student: number | null
   location: string | null; is_remote: boolean; audience: string | null; join_mode: string | null
   sessions: { date: string; start?: string; end?: string }[] | null; cover_url: string | null; client_name: string | null
+  description?: string | null; created_at?: string
 }
 
-const COLS = 'id,title,summary,type,status,expires_at,rate,currency,pay_model,unit_label,units_per_student,location,is_remote,audience,join_mode,sessions,cover_url,client_name'
+const COLS = 'id,title,summary,description,created_at,type,status,expires_at,rate,currency,pay_model,unit_label,units_per_student,location,is_remote,audience,join_mode,sessions,cover_url,client_name'
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** The gig if it exists and is open right now; otherwise null (drafts and closed gigs never leak). */
@@ -26,12 +27,12 @@ export async function liveGig(id: string | null): Promise<Gig | null> {
 }
 
 export const TYPE_LABEL: Record<string, string> = {
-  onboarding: 'Customer onboarding', focus_group: 'Focus group', research: 'Field research', survey: 'Survey',
+  onboarding: 'Customer onboarding', focus_group: 'Focus group', research: 'Field survey', survey: 'Survey', interview: 'Interview',
   app_testing: 'App testing', errand: 'Errand', content: 'Content', other: 'Paid gig',
 }
 export const COVER: Record<string, string> = {
   onboarding: '/images/gig-onboarding.jpg', focus_group: '/images/gig-focus-group.jpg', research: '/images/gig-research.jpg',
-  survey: '/images/gig-survey.jpg', app_testing: '/images/gig-survey.jpg', errand: '/images/gig-other.jpg', content: '/images/gig-content.jpg', other: '/images/gig-other.jpg',
+  survey: '/images/gig-survey.jpg', app_testing: '/images/gig-survey.jpg', interview: '/images/gig-focus-group.jpg', errand: '/images/gig-other.jpg', content: '/images/gig-content.jpg', other: '/images/gig-other.jpg',
 }
 
 export function money(n: number, cur = 'GHS') {

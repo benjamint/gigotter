@@ -15,6 +15,7 @@ import { coverFor, isOpen, maxEarn, money, payLine, spotsLeft, timeLeft, plural,
 import { useAsync, useSession } from '../lib/session'
 import { CATEGORIES, GIG_TYPES } from '../lib/types'
 import { photoRuleOf, schemaOf } from '../lib/forms'
+import { setHead } from '../lib/head'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -38,6 +39,11 @@ export default function GigDetail() {
     if (['wa', 'x', 'li', 'fb', 'link'].includes(s)) void logScan(`share-${s}`)
     params.delete('s'); setParams(params, { replace: true })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!l) return
+    const d = (l.description ?? '').replace(/\s+/g, ' ').trim()
+    setHead({ title: `${l.title} | Gigotter`, description: d.length > 158 ? `${d.slice(0, 155)}…` : d || undefined, path: `/gigs/${l.id}`, noindex: l.status !== 'live' })
+  }, [l?.id, l?.title, l?.status]) // eslint-disable-line react-hooks/exhaustive-deps
   const joined = !!claims.data?.some((c) => c.listing_id === id && c.status !== 'withdrawn' && c.status !== 'removed')
   const [busy, setBusy] = useState(false)
   if (loading) return <PageLoader />

@@ -71,7 +71,7 @@ export default async function handler(req: any, res: any) {
     ])
     const settings = settingsRows[0] ?? {}
     const page = gig ? null : seoFor(PAGES.has(path) ? path : '/gigs', rows)
-    const title = gig ? `${gig.title} | Paid gig in Ghana · Gigotter` : page!.title
+    const title = gig ? `${gig.title} | ${gig.currency === 'PTS' ? 'Gig' : 'Paid gig'} in Ghana · Gigotter` : page!.title
     const description = gig ? `${gig.summary ? `${gig.summary} ` : ''}${describe(gig)}`.slice(0, 300) : page!.description
     const canonical = `${SITE}${gig ? `/gigs/${gig.id}` : path === '/' ? '/' : path}`
     const image = gig ? `${SITE}${gig.cover_url ? `/g/${gig.id}/image` : COVER[gig.type] || COVER.other}` : `${SITE}/og-default.jpg`

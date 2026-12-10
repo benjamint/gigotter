@@ -246,7 +246,7 @@ export interface Redemption {
 }
 export type PointsKind = 'earned' | 'reversed' | 'redeemed' | 'refund' | 'adjust' | 'welcome' | 'daily'
 /** Points every member gets once, when they're verified (migration 0019). */
-export const WELCOME_POINTS = 20
+export const WELCOME_POINTS = 10
 /** Points a verified member gets once a day for logging in (migration 0021). */
 export const DAILY_POINTS = 1
 export interface PointsEntry {

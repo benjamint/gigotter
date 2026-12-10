@@ -133,7 +133,7 @@ export default function Verify() {
       <div className="mt-5 flex items-start gap-3 rounded-2xl bg-[#FDF3D3] p-4 text-sm text-ink">
         <Gift className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
         <div>
-          <b className="font-semibold">Finish in about 5 minutes and get {WELCOME_POINTS} points</b>, enough for ₵10 airtime, as soon as you’re approved.
+          <b className="font-semibold">Finish in about 5 minutes and get {WELCOME_POINTS} points</b>, enough for ₵5 airtime, as soon as you’re approved.
           <span className="mt-0.5 block text-ink-soft">{doneCount} of {STEPS.length} steps done{resumed ? ' · welcome back, your progress is saved' : ' · we save as you go, so you can finish later'}</span>
         </div>
       </div>

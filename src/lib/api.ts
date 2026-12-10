@@ -679,7 +679,7 @@ const toDataUrlRaw = (f: File) => new Promise<string>((res) => { const r = new F
 
 // ═══════════════════════════ points & rewards (migration 0018) ═══════════════════════════
 const demoRewards = (): RewardItem[] => [
-  { id: uid(), name: 'GHS 10 airtime', description: 'Sent to your phone on any network.', image_url: null, vendor: 'Any network', category: 'airtime', points_cost: 20, stock: null, active: true, created_at: now() },
+  { id: uid(), name: 'GHS 5 airtime', description: 'Sent to your phone on any network.', image_url: null, vendor: 'Any network', category: 'airtime', points_cost: 10, stock: null, active: true, created_at: now() },
   { id: uid(), name: '2GB data bundle', description: 'Valid for 30 days.', image_url: null, vendor: 'MTN', category: 'airtime', points_cost: 150, stock: 20, active: true, created_at: now() },
   { id: uid(), name: 'Gigotter tote bag', description: 'Sturdy canvas tote with the otter on it.', image_url: null, vendor: 'Gigotter', category: 'product', points_cost: 400, stock: 3, active: true, created_at: now() },
   { id: uid(), name: 'Lunch voucher', description: 'One meal at a partner campus café.', image_url: null, vendor: '[Partner café]', category: 'voucher', points_cost: 250, stock: 10, active: true, created_at: now() },

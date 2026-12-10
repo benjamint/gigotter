@@ -26,7 +26,7 @@ function RewardsTile({ kyc, data, name, code, progress }: { kyc: KycStatus; data
   const note = state === 'has' ? 'Swap your points for airtime, vouchers and Gigotter merch in Rewards.'
     : state === 'empty' ? 'Get 1 point every day you log in, and more on points gigs. Spend them in Rewards.'
     : state === 'review' ? `Hang tight, usually under 24 hours. Your ${WELCOME_POINTS} welcome points arrive as soon as you’re approved.`
-    : `${progress?.done ? `You’re ${progress.done} of ${progress.total} steps done. ` : ''}Finish verifying (about 5 minutes) and get ${WELCOME_POINTS} points, enough for ₵10 airtime, plus 1 point every day you log in.`
+    : `${progress?.done ? `You’re ${progress.done} of ${progress.total} steps done. ` : ''}Finish verifying (about 5 minutes) and get ${WELCOME_POINTS} points, enough for ₵5 airtime, plus 1 point every day you log in.`
   return (
     <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="mt-6 grid items-center gap-6 rounded-[32px] bg-white p-4 shadow-[0_20px_50px_-36px_rgba(16,41,31,.45)] ring-1 ring-line sm:p-6 md:grid-cols-[minmax(0,30rem),1fr] md:gap-10">

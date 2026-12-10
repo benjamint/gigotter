@@ -128,7 +128,7 @@ function FinishSignupCard() {
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"><Mail className="h-5 w-5" /></span>
         <div>
           <div className="font-semibold">“Finish your sign-up” reminder</div>
-          <div className="text-sm text-ink-muted">For people who confirmed their email but haven’t finished verifying. Tells them it takes 5 minutes and they get {points(WELCOME_POINTS)} (₵10 airtime) once approved.</div>
+          <div className="text-sm text-ink-muted">For people who confirmed their email but haven’t finished verifying. Tells them it takes 5 minutes and they get {points(WELCOME_POINTS)} (₵5 airtime) once approved.</div>
           {pending.error ? <div className="mt-1 text-sm text-ink-soft">Run migration <b>0024_finish_signup.sql</b> to turn this on.</div>
             : <div className="mt-1 text-sm font-medium text-ink">{n ? `${n} ${n === 1 ? 'person hasn’t' : 'people haven’t'} had this reminder yet.` : 'Everyone who can get it has been reminded.'}</div>}
         </div>

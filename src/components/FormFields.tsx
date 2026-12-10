@@ -20,7 +20,7 @@ export function FieldInput({ f, form, setForm }: { f: FormField; form: Vals; set
           onGps={(gps, acc) => { const n = { ...form }; if (gps) { n.gps = gps; n.gps_accuracy = acc ?? '' } else { delete n.gps; delete n.gps_accuracy } setForm(n) }} />
       )
     case 'video':
-      return <VideoField value={v} onChange={set} maxSeconds={f.max_seconds ?? 60} required={f.required} />
+      return <VideoField value={v} onChange={set} maxSeconds={f.max_seconds ?? 30} required={f.required} />
     case 'long':
       return <textarea className="input min-h-[96px]" maxLength={1500} required={f.required} value={v} onChange={(e) => set(e.target.value)} placeholder={f.placeholder} />
     case 'yes_no':

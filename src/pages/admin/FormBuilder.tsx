@@ -18,7 +18,7 @@ export function toSchema(rows: Row[]): FormField[] {
     if (f.placeholder?.trim()) out.placeholder = f.placeholder.trim()
     if (f.type === 'choice' || f.type === 'multi') out.options = (f.options ?? []).map((o) => o.trim()).filter(Boolean)
     if (f.unique && ['text', 'phone', 'email', 'link'].includes(f.type)) out.unique = true
-    if (f.type === 'video') out.max_seconds = f.max_seconds === 30 ? 30 : 60
+    if (f.type === 'video') out.max_seconds = f.max_seconds === 60 ? 60 : 30
     return out
   })
 }
@@ -97,8 +97,8 @@ export default function FormBuilder({ rows, setRows, photo, setPhoto, photoHint,
                           <span className="flex items-center gap-1.5" role="radiogroup" aria-label="Longest video">
                             Up to
                             {([30, 60] as const).map((n) => (
-                              <button type="button" role="radio" aria-checked={(r.max_seconds ?? 60) === n} key={n} onClick={() => upd(r._id, { max_seconds: n })}
-                                className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${(r.max_seconds ?? 60) === n ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white'}`}>{n === 30 ? '30 sec' : '1 min'}</button>
+                              <button type="button" role="radio" aria-checked={(r.max_seconds ?? 30) === n} key={n} onClick={() => upd(r._id, { max_seconds: n })}
+                                className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${(r.max_seconds ?? 30) === n ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white'}`}>{n === 30 ? '30 sec' : '1 min'}</button>
                             ))}
                           </span>
                         )}

@@ -6,6 +6,7 @@ import { photoRuleOf, schemaOf, subTitle, validateAnswers } from './forms'
 import { accountOf, audienceAllows, audienceMessage, audienceOf } from './audience'
 import { dayLabel, sessionsOf, todayGhana } from './sessions'
 import { checkDoc, checkImage, safeExt } from './security'
+import { MAX_VIDEO_MB, uploadHeldVideos } from './video'
 
 const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -181,18 +182,19 @@ export async function uploadFile(bucket: Bucket, file: File, name: string): Prom
   fail(error)
   return path
 }
-export const MAX_VIDEO_MB = 50
 const VIDEO_EXT: Record<string, string> = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/3gpp': '3gp', 'video/x-m4v': 'm4v' }
 /** A short video answer (application or gig form). Goes to the private 'videos' bucket, in the person's own folder. */
-export async function uploadVideo(file: File): Promise<string> {
+export async function uploadVideo(file: Blob): Promise<string> {
   const u = must(await auth.user(), 'Sign in first')
-  const ext = (file.name.split('.').pop() || '').toLowerCase()
-  const mime = (file.type || '').toLowerCase() || ({ mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp', m4v: 'video/x-m4v' } as Record<string, string>)[ext] || ''
-  if (!VIDEO_EXT[mime]) throw new Error('Please upload a video (MP4, MOV, WEBM or 3GP).')
-  if (file.size > MAX_VIDEO_MB * 1024 * 1024) throw new Error(`That video is over ${MAX_VIDEO_MB} MB. Trim it, or record again at a lower quality (720p) in your camera settings.`)
+  const name = (file as File).name ?? ''
+  const ext = (name.split('.').pop() || '').toLowerCase()
+  const mime = (file.type || '').toLowerCase().split(';')[0].trim() || ({ mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp', m4v: 'video/x-m4v' } as Record<string, string>)[ext] || ''
+  if (!VIDEO_EXT[mime]) throw new Error('Please send a video (MP4, MOV, WEBM or 3GP).')
+  if (file.size > MAX_VIDEO_MB * 1024 * 1024) throw new Error(`That video is over ${MAX_VIDEO_MB} MB. Please record it here instead.`)
   const path = `${u.id}/video-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${VIDEO_EXT[mime]}`
   if (DEMO) { db().files[`videos/${path}`] = globalThis.URL.createObjectURL(file); return path }
   const { error } = await sb!.storage.from('videos').upload(path, file, { upsert: false, contentType: mime })
+  if (error && /exceed|too large|maximum/i.test(error.message)) throw new Error(`That video is too big to send. Please record it here instead.`)
   fail(error)
   return path
 }
@@ -275,6 +277,7 @@ export async function myPayments(): Promise<Payment[]> {
 // ═══════════════════════════ applications (apply-and-select gigs) ═══════════════════════════
 /** Apply to a gig that selects people. Answers are checked against the gig's application questions. */
 export async function applyToListing(listingId: string, answers: Record<string, string>): Promise<Application> {
+  answers = await uploadHeldVideos(answers)
   if (DEMO) {
     const u = must(demoUser(), 'Sign in first'), d = db()
     const p = must(d.profiles.find((x) => x.id === u.id), 'No profile')
@@ -310,7 +313,11 @@ export async function withdrawApplication(id: string) {
     if (!a || !['applied', 'shortlisted'].includes(a.status)) throw new Error('This application can’t be withdrawn')
     a.status = 'withdrawn'; a.decided_at = now(); return save()
   }
+  const { data: row } = await sb!.from('applications').select('answers, applicant_id').eq('id', id).maybeSingle()
   const { error } = await sb!.rpc('withdraw_application', { p_application: id }); fail(error)
+  // free the storage straight away: their video isn't needed any more
+  const vids = Object.values((row?.answers ?? {}) as Record<string, string>).filter((v) => typeof v === 'string' && v.startsWith(`${row?.applicant_id}/video-`))
+  if (vids.length) await sb!.storage.from('videos').remove(vids).catch(() => {})
 }
 
 // ═══════════════════════════ QR codes ═══════════════════════════
@@ -580,6 +587,7 @@ export async function myClaims(): Promise<(Claim & { listing: Listing; subs: Sub
     .filter((c) => c.listing)
 }
 export async function submitWork(claimId: string, data: Record<string, string>, proof: File | null): Promise<Submission> {
+  data = await uploadHeldVideos(data)
   const proofPath = proof ? await uploadFile('proofs', proof, 'proof') : null
   if (DEMO) {
     const u = must(demoUser(), 'Sign in first')
@@ -988,6 +996,33 @@ export const admin = {
     fail(error)
   },
   /** Already-verified members whose welcome points haven't been emailed about yet (migration 0019). */
+  /** Storage used per bucket (migration 0023). */
+  async storageUsage(): Promise<{ bucket: string; files: number; bytes: number }[]> {
+    if (DEMO) {
+      const by: Record<string, { files: number; bytes: number }> = {}
+      for (const [k, v] of Object.entries(db().files)) { const b = k.split('/')[0]; by[b] ??= { files: 0, bytes: 0 }; by[b].files++; by[b].bytes += v.startsWith('blob:') ? 1_500_000 : Math.round(v.length * 0.75) }
+      return Object.entries(by).map(([bucket, x]) => ({ bucket, ...x })).sort((a, b) => b.bytes - a.bytes)
+    }
+    const { data, error } = await sb!.rpc('admin_storage_usage')
+    fail(error); return ((data ?? []) as any[]).map((r) => ({ bucket: r.bucket, files: Number(r.files), bytes: Number(r.bytes) }))
+  },
+  /** Videos past their keep date (withdrawn, not selected 14 days after the gig, selected 30 days after, or never sent). */
+  async videosToClear(): Promise<{ path: string; bytes: number; reason: string }[]> {
+    if (DEMO) return []
+    const { data, error } = await sb!.rpc('admin_videos_to_clear', { p_limit: 500 })
+    fail(error); return ((data ?? []) as any[]).map((r) => ({ path: r.path, bytes: Number(r.bytes), reason: r.reason }))
+  },
+  /** Delete every video past its keep date. Returns how many and how much space was freed. */
+  async clearOldVideos(): Promise<{ files: number; bytes: number }> {
+    const due = await admin.videosToClear()
+    let files = 0, bytes = 0
+    for (let i = 0; i < due.length; i += 100) {
+      const batch = due.slice(i, i + 100)
+      const { error } = await sb!.storage.from('videos').remove(batch.map((x) => x.path)); fail(error)
+      files += batch.length; bytes += batch.reduce((a, x) => a + x.bytes, 0)
+    }
+    return { files, bytes }
+  },
   /** Verified members not yet emailed about the daily login point. */
   async dailyPointsEmailsPending(): Promise<number> {
     if (DEMO) { const d = db() as DemoDB & { dailyEmailed?: string[] }; return d.profiles.filter((p) => p.role !== 'admin' && p.kyc_status === 'verified' && p.email && !(d.dailyEmailed ?? []).includes(p.id)).length }

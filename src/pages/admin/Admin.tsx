@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, BarChart3, Gift, Check, Download, Edit3, Inbox, LayoutGrid, Mail, MailWarning, Plus, QrCode, Quote, Share2, Trash2, Users, Wallet, X, Briefcase, UserCog } from 'lucide-react'
+import { ArrowRight, BarChart3, HardDrive, Gift, Check, Download, Edit3, Inbox, LayoutGrid, Mail, MailWarning, Plus, QrCode, Quote, Share2, Trash2, Users, Wallet, X, Briefcase, UserCog } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { CountUp, Empty, KycPill, Modal, PageLoader, Spinner, SubPill, useToast } from '../../components/ui'
@@ -87,6 +87,53 @@ export default function Admin() {
   )
 }
 
+// ═════════════ storage (free plan: 1 GB) ═════════════
+const STORAGE_LIMIT = 1024 ** 3
+const BUCKET_NAMES: Record<string, string> = { kyc: 'ID checks', proofs: 'Proof photos', videos: 'Videos', covers: 'Gig covers', 'gig-files': 'Gig files', 'brief-files': 'Brief files' }
+const size = (b: number) => b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(2)} GB` : `${Math.max(0, b / 1024 ** 2).toFixed(b < 10 * 1024 ** 2 ? 1 : 0)} MB`
+/** How full storage is, with old videos cleared once a day when an admin opens the dashboard. */
+function StorageCard() {
+  const toast = useToast()
+  const usage = useAsync(() => admin.storageUsage(), [])
+  const [busy, setBusy] = useState(false)
+  const clear = async (quiet = false) => {
+    setBusy(true)
+    try {
+      const r = await admin.clearOldVideos()
+      if (!quiet || r.files) toast(r.files ? `Cleared ${r.files} old video${r.files === 1 ? '' : 's'}, freed ${size(r.bytes)}` : 'No old videos to clear')
+      usage.reload()
+    } catch (e: any) { if (!quiet) toast(e.message, 'err') } finally { setBusy(false) }
+  }
+  // automatic daily cleanup: the first admin visit each day clears videos past their keep date
+  useEffect(() => {
+    const key = `gigotter-video-clean:${new Date().toISOString().slice(0, 10)}`
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1') } catch { return }
+    clear(true)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  if (usage.error) return <div className="card p-5 text-sm text-ink-soft"><b className="text-ink">Storage meter:</b> run migration <b>0023_video_storage_limits.sql</b> to turn this on.</div>
+  const rows = usage.data ?? []
+  const used = rows.reduce((a, r) => a + r.bytes, 0)
+  const pct = Math.min(100, (used / STORAGE_LIMIT) * 100)
+  const vids = rows.find((r) => r.bucket === 'videos')
+  return (
+    <div className="card p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-4">
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${pct >= 70 ? 'bg-red-100 text-red-700' : 'bg-brand-50 text-brand-700'}`}><HardDrive className="h-5 w-5" /></span>
+          <div>
+            <div className="font-semibold">Storage: {usage.loading ? '…' : `${size(used)} of 1 GB used`} <span className="font-normal text-ink-muted">({Math.round(pct)}%)</span></div>
+            <div className="text-sm text-ink-muted">Videos: {vids ? `${vids.files} · ${size(vids.bytes)}` : 'none yet'}. Old videos are cleared automatically: 14 days after a gig ends if not selected, 30 days if selected.</div>
+            {pct >= 70 && <div className="mt-1 text-sm font-medium text-red-700">Storage is getting full. Clear old videos, or consider upgrading Supabase.</div>}
+          </div>
+        </div>
+        <button className="btn-ghost btn-sm shrink-0" disabled={busy} onClick={() => clear()}>{busy ? <Spinner /> : <Trash2 className="h-4 w-4" />}Clear old videos now</button>
+      </div>
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-sand"><div className={`h-full ${pct >= 70 ? 'bg-red-500' : 'bg-brand-600'}`} style={{ width: `${Math.max(pct, used ? 1 : 0)}%` }} /></div>
+      {rows.length > 0 && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">{rows.map((r) => <span key={r.bucket}>{BUCKET_NAMES[r.bucket] ?? r.bucket}: {size(r.bytes)}</span>)}</div>}
+    </div>
+  )
+}
+
 // ═════════════ overview ═════════════
 function Overview({ d, go }: { d: any; go: (t: Tab) => void }) {
   const p: Profile[] = d.profiles, subs: Submission[] = d.subs, ls: Listing[] = d.listings
@@ -119,6 +166,7 @@ function Overview({ d, go }: { d: any; go: (t: Tab) => void }) {
   ]
   return (
     <div className="space-y-6">
+      <StorageCard />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((x, i) => (
           <motion.button key={x.k} onClick={() => go(x.t)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className={`rounded-3xl p-6 text-left transition duration-500 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 ${x.bg ?? ''}`}>

@@ -17,7 +17,7 @@ export const FIELD_TYPES: Record<FieldType, { label: string; hint: string }> = {
   yes_no: { label: 'Yes / No', hint: 'A quick confirmation' },
   address: { label: 'Address + GPS pin', hint: 'Full address, with a pin from their phone' },
   link: { label: 'Link', hint: 'A URL, e.g. a post or a listing' },
-  video: { label: 'Video', hint: 'A short clip they record on their phone (30 or 60 seconds)' },
+  video: { label: 'Video', hint: 'Recorded in the app at small size: 30 seconds ≈ 1 MB' },
 }
 
 const f = (label: string, type: FieldType, extra: Partial<FormField> = {}): FormField =>
@@ -132,7 +132,7 @@ export const TEMPLATES: Record<GigType, GigTemplate> = {
       f('Phone number', 'phone', { hint: 'So we can call you if you’re picked.' }),
       f('Town or community', 'text', { placeholder: 'e.g. Goaso, Ahafo Region' }),
       f('Why are you a good fit?', 'long', { required: false, placeholder: 'A sentence or two' }),
-      f('Your video', 'video', { max_seconds: 60, hint: 'Record up to 1 minute: say your name, where you’re from and why you’d be great to interview.' }),
+      f('Your video', 'video', { max_seconds: 30, hint: 'Up to 30 seconds: say your name, where you’re from and why you’d be great to interview.' }),
     ],
     requirements: ['Be reachable on the phone number you give', 'Turn up on time for your interview'],
     fields: [
@@ -193,7 +193,7 @@ export function validateAnswers(schema: FormField[], data: Record<string, string
     if (fld.type === 'number' && !/^-?\d+(\.\d+)?$/.test(v)) return `${fld.label} should be a number`
     if (fld.type === 'multi' && splitMulti(v).some((o) => !(fld.options ?? []).includes(o))) return `Pick from the options for: ${fld.label}`
     if (fld.type === 'link' && !/^https?:\/\/\S+\.\S+/i.test(v)) return `${fld.label} should be a full link starting with https://`
-    if (fld.type === 'video' && !/^[\w-]+\/[\w.-]+$/.test(v)) return `Please upload your video again for: ${fld.label}`
+    if (fld.type === 'video' && !v.startsWith('pending:') && !/^[\w-]+\/[\w.-]+$/.test(v)) return `Please upload your video again for: ${fld.label}`
   }
   return null
 }

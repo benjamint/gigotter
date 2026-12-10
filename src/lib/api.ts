@@ -15,7 +15,7 @@ export const DEMO = (!URL || !KEY) && (import.meta.env.DEV || import.meta.env.VI
 export const MISCONFIGURED = (!URL || !KEY) && !DEMO
 export const sb: SupabaseClient | null = URL && KEY ? createClient(URL, KEY) : null
 
-export type Bucket = 'kyc' | 'proofs'
+export type Bucket = 'kyc' | 'proofs' | 'videos'
 export interface AuthUser { id: string; email: string }
 
 // ═══════════════════════════ demo store (browser only) ═══════════════════════════
@@ -178,6 +178,21 @@ export async function uploadFile(bucket: Bucket, file: File, name: string): Prom
   const path = `${u.id}/${name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt(file)}`
   if (DEMO) { db().files[`${bucket}/${path}`] = await toDataUrl(file); save(); return path }
   const { error } = await sb!.storage.from(bucket).upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' })
+  fail(error)
+  return path
+}
+export const MAX_VIDEO_MB = 50
+const VIDEO_EXT: Record<string, string> = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/3gpp': '3gp', 'video/x-m4v': 'm4v' }
+/** A short video answer (application or gig form). Goes to the private 'videos' bucket, in the person's own folder. */
+export async function uploadVideo(file: File): Promise<string> {
+  const u = must(await auth.user(), 'Sign in first')
+  const ext = (file.name.split('.').pop() || '').toLowerCase()
+  const mime = (file.type || '').toLowerCase() || ({ mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp', m4v: 'video/x-m4v' } as Record<string, string>)[ext] || ''
+  if (!VIDEO_EXT[mime]) throw new Error('Please upload a video (MP4, MOV, WEBM or 3GP).')
+  if (file.size > MAX_VIDEO_MB * 1024 * 1024) throw new Error(`That video is over ${MAX_VIDEO_MB} MB. Trim it, or record again at a lower quality (720p) in your camera settings.`)
+  const path = `${u.id}/video-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${VIDEO_EXT[mime]}`
+  if (DEMO) { db().files[`videos/${path}`] = globalThis.URL.createObjectURL(file); return path }
+  const { error } = await sb!.storage.from('videos').upload(path, file, { upsert: false, contentType: mime })
   fail(error)
   return path
 }
@@ -492,7 +507,7 @@ export async function getListing(id: string): Promise<Listing | null> {
 /** Columns that actually exist on the listings table — anything else (e.g. joined stats) is dropped before saving. */
 const LISTING_COLUMNS = ['id', 'title', 'type', 'summary', 'description', 'requirements', 'location', 'is_remote', 'pay_model', 'rate',
   'unit_label', 'units_per_student', 'total_budget', 'currency', 'slots', 'proof_fields', 'form_schema', 'photo_rule', 'photo_hint', 'audience', 'join_mode', 'application_schema', 'eligibility', 'sessions', 'expires_at', 'status', 'accent', 'emoji',
-  'client_name', 'cover_url'] as const
+  'client_name', 'cover_url', 'category'] as const
 export async function saveListing(l: Partial<Listing>): Promise<Listing> {
   const row = Object.fromEntries(LISTING_COLUMNS.filter((k) => k in l).map((k) => [k, (l as any)[k]])) as Partial<Listing>
   if (DEMO) {

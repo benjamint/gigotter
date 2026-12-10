@@ -21,5 +21,6 @@ export const GIG_COVERS: Record<GigType, string> = {
   app_testing: '/images/gig-survey.jpg',    // reuses the phone shot
   errand: '/images/gig-other.jpg',
   content: '/images/gig-content.jpg',       // phone filming
+  interview: '/images/gig-focus-group.jpg', // people talking
   other: '/images/gig-other.jpg',
 }

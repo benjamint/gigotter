@@ -14,6 +14,7 @@ import { ago, coverFor, isPoints, money, payLine, timeLeft, plural } from '../li
 import { friendlyError } from '../lib/security'
 import { useScrollIntoViewOn } from '../lib/scroll'
 import { useAsync, useSession } from '../lib/session'
+import { VideoAnswer } from '../components/Video'
 import { displayValue, labelFor, photoRuleOf, schemaOf, subTitle, validateAnswers } from '../lib/forms'
 import type { FormField, Submission, SubmissionStatus } from '../lib/types'
 
@@ -256,7 +257,7 @@ function Submitted({ subs, schema, currency, unit, onLog }: { subs: Submission[]
                         <div key={k} className={['long', 'address'].includes(schema.find((x) => x.key === k)?.type ?? '') ? 'sm:col-span-2' : ''}>
                           <dt className="text-xs text-ink-muted">{labelFor(schema, k)}</dt>
                           <dd className="mt-0.5 whitespace-pre-line break-words font-medium">
-                            {k === 'gps' ? <a href={mapsUrl(v)!} target="_blank" rel="noreferrer" className="text-brand-600 underline underline-offset-2">View pin on map</a> : displayValue(schema.find((x) => x.key === k), v)}
+                            {k === 'gps' ? <a href={mapsUrl(v)!} target="_blank" rel="noreferrer" className="text-brand-600 underline underline-offset-2">View pin on map</a> : schema.find((x) => x.key === k)?.type === 'video' ? <VideoAnswer path={v} /> : displayValue(schema.find((x) => x.key === k), v)}
                           </dd>
                         </div>
                       ))}

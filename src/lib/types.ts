@@ -1,5 +1,5 @@
 export type KycStatus = 'unverified' | 'pending' | 'verified' | 'rejected'
-export type GigType = 'onboarding' | 'focus_group' | 'research' | 'survey' | 'app_testing' | 'errand' | 'content' | 'other'
+export type GigType = 'onboarding' | 'focus_group' | 'research' | 'survey' | 'app_testing' | 'errand' | 'content' | 'interview' | 'other'
 export type PayModel = 'per_unit' | 'fixed'
 export type ListingStatus = 'draft' | 'live' | 'paused' | 'closed'
 export type ClaimStatus = 'active' | 'completed' | 'withdrawn' | 'removed'
@@ -59,6 +59,8 @@ export interface Listing {
   /** legacy: fixed field keys. New gigs use form_schema (see schemaOf in lib/forms.ts). */
   proof_fields: string[]
   form_schema: FormField[]
+  /** industry, e.g. agriculture (optional) */
+  category?: Category | null
   photo_rule: PhotoRule
   /** who can take part */
   audience?: Audience
@@ -139,15 +141,31 @@ export interface ClientRequest {
 export const GIG_TYPES: Record<GigType, { label: string; emoji: string }> = {
   onboarding: { label: 'Onboarding', emoji: '' },
   focus_group: { label: 'Focus group', emoji: '' },
-  research: { label: 'Field research', emoji: '' },
+  research: { label: 'Field survey', emoji: '' },
   survey: { label: 'Survey', emoji: '' },
   app_testing: { label: 'App testing', emoji: '' },
   errand: { label: 'Errand', emoji: '' },
   content: { label: 'Content', emoji: '' },
+  interview: { label: 'Interview', emoji: '' },
   other: { label: 'Other', emoji: '' },
 }
 
-export type FieldType = 'text' | 'long' | 'phone' | 'email' | 'number' | 'date' | 'choice' | 'multi' | 'rating' | 'yes_no' | 'address' | 'link'
+/** The industry a gig is for (shown as a chip and used to filter the Gigs page). */
+export type Category = 'agriculture' | 'technology' | 'fintech' | 'health' | 'retail' | 'education' | 'telecom' | 'research' | 'ngo' | 'other'
+export const CATEGORIES: Record<Category, { label: string; emoji: string }> = {
+  agriculture: { label: 'Agriculture', emoji: '🌱' },
+  technology: { label: 'Technology', emoji: '💻' },
+  fintech: { label: 'Finance & MoMo', emoji: '💳' },
+  health: { label: 'Health', emoji: '🩺' },
+  retail: { label: 'Retail & FMCG', emoji: '🛒' },
+  education: { label: 'Education', emoji: '🎓' },
+  telecom: { label: 'Telecom', emoji: '📶' },
+  research: { label: 'Market research', emoji: '📊' },
+  ngo: { label: 'NGO & development', emoji: '🤝' },
+  other: { label: 'Other', emoji: '✨' },
+}
+
+export type FieldType = 'text' | 'long' | 'phone' | 'email' | 'number' | 'date' | 'choice' | 'multi' | 'rating' | 'yes_no' | 'address' | 'link' | 'video'
 export interface FormField {
   key: string
   label: string
@@ -159,6 +177,8 @@ export interface FormField {
   options?: string[]
   /** the same answer can't be submitted twice on one gig (e.g. a phone number) */
   unique?: boolean
+  /** for 'video': longest clip allowed, in seconds */
+  max_seconds?: 30 | 60
 }
 export type PhotoRule = 'required' | 'optional' | 'none'
 

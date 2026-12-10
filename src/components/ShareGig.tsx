@@ -28,11 +28,11 @@ export function gigFacts(l: Listing) {
 const HOOK: Record<string, string> = {
   onboarding: 'Get paid to sign up businesses', focus_group: 'Get paid to share your opinion', research: 'Get paid for field research',
   survey: 'Get paid to answer a few questions', app_testing: 'Get paid to test an app', errand: 'Get paid to run an errand',
-  content: 'Get paid to create content', other: 'Paid gig alert',
+  content: 'Get paid to create content', interview: 'Get paid for an interview', other: 'Paid gig alert',
 }
 const TYPE_TAG: Record<string, string> = {
   onboarding: '#SalesJobs', focus_group: '#FocusGroup', research: '#Research', survey: '#PaidSurveys',
-  app_testing: '#AppTesting', errand: '#Errands', content: '#ContentCreator', other: '#PaidGigs',
+  app_testing: '#AppTesting', errand: '#Errands', content: '#ContentCreator', interview: '#Interviews', other: '#PaidGigs',
 }
 const CITY_TAGS: [RegExp, string][] = [[/kumasi/i, '#Kumasi'], [/takoradi/i, '#Takoradi'], [/cape coast/i, '#CapeCoast'], [/tamale/i, '#Tamale']]
 

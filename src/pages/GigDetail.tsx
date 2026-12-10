@@ -13,7 +13,7 @@ import { dayLabel, formatDay, sessionsOf, timeRange } from '../lib/sessions'
 import { GigFileList } from '../components/GigFiles'
 import { coverFor, isOpen, maxEarn, money, payLine, spotsLeft, timeLeft, plural, isPoints } from '../lib/format'
 import { useAsync, useSession } from '../lib/session'
-import { GIG_TYPES } from '../lib/types'
+import { CATEGORIES, GIG_TYPES } from '../lib/types'
 import { photoRuleOf, schemaOf } from '../lib/forms'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -88,6 +88,7 @@ export default function GigDetail() {
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
           <div className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
             <span className="chip bg-brand-50 text-brand-700">{GIG_TYPES[l.type].label}</span>
+            {l.category && CATEGORIES[l.category] && <span className="chip bg-sand text-ink">{CATEGORIES[l.category].emoji} {CATEGORIES[l.category].label}</span>}
             {l.client_name && <span>for <b className="font-medium text-ink">{l.client_name}</b></span>}
           </div>
           <h1 className="mt-5 text-[clamp(2.2rem,4.6vw,3.6rem)] font-semibold leading-[1.04] tracking-[-0.04em]">{l.title}</h1>

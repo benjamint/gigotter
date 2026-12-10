@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight, Clock, MapPin, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { coverFor, isOpen, maxEarn, money, payLine, spotsLeft, timeLeft, isPoints } from '../lib/format'
-import { GIG_TYPES, type Listing } from '../lib/types'
+import { CATEGORIES, GIG_TYPES, type Listing } from '../lib/types'
 import Photo from './Photo'
 import { audienceOf, isApply } from '../lib/audience'
 import { useSpotlight } from './motion'
@@ -30,7 +30,13 @@ export default function GigCard({ l, i = 0 }: { l: Listing; i?: number }) {
           </span>
         </div>
         <div className="relative z-10 flex flex-1 flex-col px-3 pb-3 pt-4">
-          {l.client_name && <div className="text-xs font-medium text-ink-muted">{l.client_name}</div>}
+          {(l.client_name || l.category) && (
+            <div className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-ink-muted">
+              {l.category && CATEGORIES[l.category] && <span className="text-brand-700">{CATEGORIES[l.category].emoji} {CATEGORIES[l.category].label}</span>}
+              {l.category && l.client_name && <span aria-hidden>·</span>}
+              {l.client_name && <span>{l.client_name}</span>}
+            </div>
+          )}
           <h3 className="mt-1 text-[19px] font-semibold leading-snug tracking-[-0.02em]">{l.title}</h3>
           <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-muted">{l.summary}</p>
           <div className="mb-5 mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink-muted">

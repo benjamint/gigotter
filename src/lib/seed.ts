@@ -1,4 +1,4 @@
-import { TEMPLATES } from './forms'
+import { PRESETS, TEMPLATES } from './forms'
 import type { GigType, Listing } from './types'
 
 const days = (n: number) => new Date(Date.now() + n * 864e5).toISOString()
@@ -59,5 +59,11 @@ export function seedListings(): Listing[] {
       location: 'Accra — Osu', pay_model: 'per_unit', rate: 10, currency: 'GHS', unit_label: 'drop-off',
       units_per_student: 15, slots: 2, expires_at: days(5),
     },
+    // the two ready-made interview gigs (agriculture)
+    ...PRESETS.map((p, i) => ({
+      ...base, ...p.listing, id: crypto.randomUUID(), created_at: days(-i), type: p.type, category: p.category, accent: 'lime' as const,
+      form_schema: p.fields, photo_rule: p.photo, photo_hint: p.photoHint || null, application_schema: p.apply ?? [],
+      expires_at: days(14), client_name: 'Gigotter Research', emoji: p.listing.emoji ?? '',
+    }) as Listing),
   ]
 }

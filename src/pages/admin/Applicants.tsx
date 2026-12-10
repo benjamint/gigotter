@@ -5,6 +5,7 @@ import { admin } from '../../lib/api'
 import { accountOf, ageOf, eligibilityMisses, eligibilityText } from '../../lib/audience'
 import { ago } from '../../lib/format'
 import { displayValue } from '../../lib/forms'
+import { VideoAnswer } from '../../components/Video'
 import { useAsync } from '../../lib/session'
 import { GENDERS, WORK_STATUSES, type Application, type ApplicationStatus, type Listing } from '../../lib/types'
 
@@ -115,9 +116,9 @@ function ApplicantCard({ a, listing, qs, picked, busy, onPick, onDecide }: {
       {(qs ?? []).length > 0 && (
         <dl className="mt-4 grid gap-x-6 gap-y-3 rounded-2xl bg-paper p-4 text-sm sm:grid-cols-2">
           {(qs ?? []).map((f) => (
-            <div key={f.key} className={f.type === 'long' ? 'sm:col-span-2' : ''}>
+            <div key={f.key} className={f.type === 'long' || f.type === 'video' ? 'sm:col-span-2' : ''}>
               <dt className="text-xs text-ink-muted">{f.label}</dt>
-              <dd className="mt-0.5 whitespace-pre-line break-words font-medium">{displayValue(f, a.answers[f.key]) || <span className="font-normal text-ink-muted">—</span>}</dd>
+              <dd className="mt-0.5 whitespace-pre-line break-words font-medium">{f.type === 'video' && a.answers[f.key] ? <VideoAnswer path={a.answers[f.key]} /> : displayValue(f, a.answers[f.key]) || <span className="font-normal text-ink-muted">—</span>}</dd>
             </div>
           ))}
         </dl>

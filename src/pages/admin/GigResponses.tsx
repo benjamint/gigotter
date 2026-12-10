@@ -9,6 +9,7 @@ import { admin, fileUrl, getListing } from '../../lib/api'
 import { ago, coverFor, money, payLine, timeLeft } from '../../lib/format'
 import { csvCell } from '../../lib/security'
 import { useAsync, useSession } from '../../lib/session'
+import { VideoAnswer } from '../../components/Video'
 import { displayValue, labelFor, schemaOf, subTitle } from '../../lib/forms'
 import PaymentPanel from './PaymentPanel'
 import Applicants from './Applicants'
@@ -229,12 +230,13 @@ function ResponseCard({ s, l, i, onReview, onProof }: { s: Submission; l: Listin
         <div className="space-y-4">
           <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             {fields.map((k) => (
-              <div key={k} className={schema.find((f) => f.key === k)?.type === 'long' ? 'sm:col-span-2' : ''}>
+              <div key={k} className={['long', 'video'].includes(schema.find((f) => f.key === k)?.type ?? '') ? 'sm:col-span-2' : ''}>
                 <dt className="text-xs text-ink-muted">{labelFor(schema, k)}</dt>
                 <dd className="mt-0.5 whitespace-pre-line break-words font-medium">
                   {(() => {
                     const f = schema.find((x) => x.key === k), v = s.data[k]
                     if (!v) return <span className="font-normal text-ink-muted">—</span>
+                    if (f?.type === 'video') return <VideoAnswer path={v} />
                     if (f?.type === 'phone') return <a href={`tel:${v.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-1.5 hover:text-brand-600"><Phone className="h-3.5 w-3.5" />{v}</a>
                     if (f?.type === 'email') return <a href={`mailto:${v}`} className="hover:text-brand-600">{v}</a>
                     if (f?.type === 'link' && /^https?:\/\//i.test(v)) return <a href={v} target="_blank" rel="noreferrer noopener" className="text-brand-600 underline underline-offset-2">{v}</a>

@@ -2,7 +2,7 @@
  * Per-gig submission forms. Each gig carries its own list of questions (form_schema) and a photo rule,
  * so onboarding, focus groups, app tests, errands, surveys and research each ask for the right things.
  */
-import { PROOF_FIELDS, type FieldType, type FormField, type GigType, type Listing, type PhotoRule, type Submission } from './types'
+import { POINTS, PROOF_FIELDS, type Category, type FieldType, type FormField, type GigType, type Listing, type PhotoRule, type Submission } from './types'
 
 export const FIELD_TYPES: Record<FieldType, { label: string; hint: string }> = {
   text: { label: 'Short answer', hint: 'A name, a few words' },
@@ -17,6 +17,7 @@ export const FIELD_TYPES: Record<FieldType, { label: string; hint: string }> = {
   yes_no: { label: 'Yes / No', hint: 'A quick confirmation' },
   address: { label: 'Address + GPS pin', hint: 'Full address, with a pin from their phone' },
   link: { label: 'Link', hint: 'A URL, e.g. a post or a listing' },
+  video: { label: 'Video', hint: 'A short clip they record on their phone (30 or 60 seconds)' },
 }
 
 const f = (label: string, type: FieldType, extra: Partial<FormField> = {}): FormField =>
@@ -72,7 +73,7 @@ export const TEMPLATES: Record<GigType, GigTemplate> = {
   },
   research: {
     unit: 'visit', pay: 'per_unit', photo: 'required', photoHint: 'The shop, shelf or price tag',
-    blurb: 'Students visit places to collect prices, photos and observations.',
+    blurb: 'People visit places to collect prices, photos and answers on the spot.',
     requirements: ['Be courteous — this is research, not sales'],
     fields: [
       f('Place name', 'text', { placeholder: 'Makola stall 14' }),
@@ -124,6 +125,21 @@ export const TEMPLATES: Record<GigType, GigTemplate> = {
       f('Link to the post', 'link', { unique: true }),
     ],
   },
+  interview: {
+    unit: 'interview', pay: 'fixed', photo: 'none', photoHint: '',
+    blurb: 'Find the right people to interview. They can apply with a short video and you pick who takes part, or they answer your questions directly.',
+    apply: [
+      f('Phone number', 'phone', { hint: 'So we can call you if you’re picked.' }),
+      f('Town or community', 'text', { placeholder: 'e.g. Goaso, Ahafo Region' }),
+      f('Why are you a good fit?', 'long', { required: false, placeholder: 'A sentence or two' }),
+      f('Your video', 'video', { max_seconds: 60, hint: 'Record up to 1 minute: say your name, where you’re from and why you’d be great to interview.' }),
+    ],
+    requirements: ['Be reachable on the phone number you give', 'Turn up on time for your interview'],
+    fields: [
+      f('Date of your interview', 'date'),
+      f('Did the interview happen?', 'yes_no'),
+    ],
+  },
   other: {
     unit: 'task', pay: 'per_unit', photo: 'optional', photoHint: 'Anything that shows the work was done',
     blurb: 'Start from a blank form and add your own questions.',
@@ -155,6 +171,7 @@ export function subTitle(s: Pick<Submission, 'data' | 'summary'>, schema?: FormF
 /** Readable value for display (ratings as stars). */
 export function displayValue(fld: FormField | undefined, v: string | undefined): string {
   if (!v) return ''
+  if (fld?.type === 'video') return 'Video'
   if (fld?.type === 'rating') return `${'★'.repeat(Number(v))}${'☆'.repeat(5 - Number(v))} (${v}/5)`
   if (fld?.type === 'date') { const d = new Date(v + 'T12:00:00'); return isNaN(+d) ? v : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) }
   return v
@@ -176,6 +193,85 @@ export function validateAnswers(schema: FormField[], data: Record<string, string
     if (fld.type === 'number' && !/^-?\d+(\.\d+)?$/.test(v)) return `${fld.label} should be a number`
     if (fld.type === 'multi' && splitMulti(v).some((o) => !(fld.options ?? []).includes(o))) return `Pick from the options for: ${fld.label}`
     if (fld.type === 'link' && !/^https?:\/\/\S+\.\S+/i.test(v)) return `${fld.label} should be a full link starting with https://`
+    if (fld.type === 'video' && !/^[\w-]+\/[\w.-]+$/.test(v)) return `Please upload your video again for: ${fld.label}`
   }
   return null
 }
+
+/** Ready-made gigs: every setting and question filled in, so an admin only adjusts dates, numbers and the client. */
+export interface Preset {
+  id: string
+  name: string
+  blurb: string
+  type: GigType
+  category: Category
+  listing: Partial<Listing>
+  fields: FormField[]
+  apply?: FormField[]
+  photo: PhotoRule
+  photoHint: string
+}
+
+const GH_REGIONS = ['Ahafo', 'Ashanti', 'Bono', 'Bono East', 'Central', 'Eastern', 'Greater Accra', 'North East', 'Northern', 'Oti', 'Savannah', 'Upper East', 'Upper West', 'Volta', 'Western', 'Western North']
+
+export const PRESETS: Preset[] = [
+  {
+    id: 'cocoa_farmers', name: 'Cocoa farmer interviews', type: 'interview', category: 'agriculture', photo: 'none', photoHint: '',
+    blurb: 'Farmers apply with a 1-minute video. You pick who to interview, and those picked get paid.',
+    listing: {
+      title: 'Cocoa farmers: get paid for a 30-minute interview',
+      summary: 'Are you a cocoa farmer? Send a 1-minute video. If you’re picked for an interview, you get paid.',
+      description: 'A research team wants to hear from cocoa farmers about farming, selling and getting paid. Apply with a few details and a short video (up to 1 minute) saying who you are and why you’d be a great person to interview.\n\nWe’ll pick the people who fit best and call them to set a time. The interview takes about 30 minutes, by phone or in person in your community. You get paid to MoMo once your interview is done.',
+      requirements: ['You farm cocoa yourself (owner, caretaker or family farm)', 'A phone number we can reach you on', 'A short video: your name, your community, and why you’d be great to interview'],
+      location: 'Cocoa-growing regions (Ashanti, Western North, Ahafo, Eastern, Central…)', is_remote: false,
+      pay_model: 'fixed', rate: 50, currency: 'GHS', unit_label: 'interview', units_per_student: 1, slots: 50,
+      audience: 'everyone', join_mode: 'apply', emoji: '🌱',
+    },
+    apply: [
+      f('Phone number', 'phone', { hint: 'So we can call you if you’re picked.' }),
+      f('Region', 'choice', { options: GH_REGIONS }),
+      f('District', 'text', { placeholder: 'e.g. Asunafo North' }),
+      f('Town or community', 'text', { placeholder: 'e.g. Goaso' }),
+      f('How many years have you farmed cocoa?', 'choice', { options: ['Less than 2', '2–5', '6–10', '11–20', 'More than 20'] }),
+      f('How big is your farm?', 'choice', { options: ['Under 2 acres', '2–5 acres', '6–10 acres', 'More than 10 acres', 'Not sure'] }),
+      f('Who do you sell your cocoa to?', 'text', { required: false, placeholder: 'The LBC, PC or cooperative' }),
+      f('Do you belong to a farmer group or cooperative?', 'yes_no'),
+      f('Language you prefer for the interview', 'multi', { options: ['English', 'Twi', 'Fante', 'Ewe', 'Other'] }),
+      f('Your video', 'video', { max_seconds: 60, hint: 'Up to 1 minute. Say your name, where your farm is, and why you’d be great to interview.' }),
+    ],
+    fields: [
+      f('Date of your interview', 'date'),
+      f('Did the interview happen?', 'yes_no'),
+    ],
+  },
+  {
+    id: 'lbc_interview', name: 'LBC interviews (points)', type: 'interview', category: 'agriculture', photo: 'optional', photoHint: 'Your buying centre or office signboard (optional)',
+    blurb: 'Licensed Buying Companies fill in a short form about how they buy cocoa and earn points.',
+    listing: {
+      title: 'LBCs: tell us how you buy cocoa and earn points',
+      summary: 'Work at a Licensed Buying Company? Answer 15 quick questions (about 10 minutes) and earn points for rewards.',
+      description: 'We’re learning how Licensed Buying Companies (LBCs) buy cocoa from farmers: where you buy, how many farmers you work with, how you pay them and what slows you down.\n\nIf you own, manage or work as a purchasing clerk at an LBC, fill in the form once for your company or buying centre. It takes about 10 minutes. You earn points as soon as your answers are checked, and you can swap points for airtime, data and more on the Rewards page.\n\nYour answers are used for research only. We may call to confirm a few details.',
+      requirements: ['You own, manage or work at a licensed cocoa buying company', 'One response per buying centre', 'Honest answers: we may call to confirm'],
+      location: 'Ghana, any cocoa region', is_remote: true,
+      pay_model: 'per_unit', rate: 50, currency: POINTS, unit_label: 'response', units_per_student: 1, slots: 200,
+      audience: 'everyone', join_mode: 'open', emoji: '🌱',
+    },
+    fields: [
+      f('Company name', 'text', { placeholder: 'e.g. ABC Cocoa Ltd' }),
+      f('COCOBOD licence or registration number', 'text', { required: false, hint: 'Leave blank if you don’t have it to hand.' }),
+      f('Your name', 'text'),
+      f('Your role', 'choice', { options: ['Owner / director', 'District manager', 'Purchasing clerk (PC)', 'Depot keeper', 'Other staff'] }),
+      f('Your phone number', 'phone', { unique: true, hint: 'One response per person.' }),
+      f('Region', 'choice', { options: GH_REGIONS }),
+      f('District', 'text'),
+      f('How many buying centres or sheds do you run in this district?', 'number'),
+      f('Roughly how many farmers sell to you?', 'choice', { options: ['Under 50', '50–200', '201–500', '501–1,000', 'More than 1,000'] }),
+      f('Bags you bought last season (approx.)', 'number', { required: false, hint: 'Rough number of 64 kg bags.' }),
+      f('How do you pay farmers?', 'multi', { options: ['Cash', 'Mobile money', 'Bank transfer', 'Cheque'] }),
+      f('What tools do you use to record purchases?', 'multi', { options: ['Paper book', 'Excel / spreadsheet', 'An app', 'Other'] }),
+      f('What are your biggest challenges buying cocoa?', 'long', { placeholder: 'Cash flow, transport, smuggling, prices, weighing…' }),
+      f('Buying centre address', 'address', { required: false, hint: 'Use your GPS if you’re at the centre.' }),
+      f('Can we call you for a follow-up interview?', 'yes_no'),
+    ],
+  },
+]

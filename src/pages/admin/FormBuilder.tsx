@@ -18,6 +18,7 @@ export function toSchema(rows: Row[]): FormField[] {
     if (f.placeholder?.trim()) out.placeholder = f.placeholder.trim()
     if (f.type === 'choice' || f.type === 'multi') out.options = (f.options ?? []).map((o) => o.trim()).filter(Boolean)
     if (f.unique && ['text', 'phone', 'email', 'link'].includes(f.type)) out.unique = true
+    if (f.type === 'video') out.max_seconds = f.max_seconds === 30 ? 30 : 60
     return out
   })
 }
@@ -91,6 +92,15 @@ export default function FormBuilder({ rows, setRows, photo, setPhoto, photoHint,
                         <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-brand-600" checked={r.required} onChange={(e) => upd(r._id, { required: e.target.checked })} />Required</label>
                         {['text', 'phone', 'email', 'link'].includes(r.type) && (
                           <label className="flex items-center gap-2" title="Stops the same answer being submitted twice on this gig"><input type="checkbox" className="h-4 w-4 accent-brand-600" checked={!!r.unique} onChange={(e) => upd(r._id, { unique: e.target.checked })} />No duplicates</label>
+                        )}
+                        {r.type === 'video' && (
+                          <span className="flex items-center gap-1.5" role="radiogroup" aria-label="Longest video">
+                            Up to
+                            {([30, 60] as const).map((n) => (
+                              <button type="button" role="radio" aria-checked={(r.max_seconds ?? 60) === n} key={n} onClick={() => upd(r._id, { max_seconds: n })}
+                                className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${(r.max_seconds ?? 60) === n ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white'}`}>{n === 30 ? '30 sec' : '1 min'}</button>
+                            ))}
+                          </span>
                         )}
                         <span className="text-xs text-ink-muted">{FIELD_TYPES[r.type].hint}</span>
                       </div>

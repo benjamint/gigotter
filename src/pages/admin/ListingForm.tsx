@@ -8,8 +8,8 @@ import { listingFiles, saveListing, uploadCover, uploadListingFile } from '../..
 import { coverFor, isPoints, money } from '../../lib/format'
 import { Calendar, Trash2 } from 'lucide-react'
 import { formatDay, todayGhana } from '../../lib/sessions'
-import { AUDIENCES, CURRENCIES, POINTS, GENDERS, GIG_TYPES, WORK_STATUSES, type Audience, type Eligibility, type Gender, type GigType, type JoinMode, type Listing, type ListingFile, type PhotoRule, type SessionDay, type WorkStatus } from '../../lib/types'
-import { TEMPLATES, keyFor, photoRuleOf, schemaOf } from '../../lib/forms'
+import { AUDIENCES, CATEGORIES, CURRENCIES, POINTS, GENDERS, GIG_TYPES, WORK_STATUSES, type Audience, type Category, type Eligibility, type Gender, type GigType, type JoinMode, type Listing, type ListingFile, type PhotoRule, type SessionDay, type WorkStatus } from '../../lib/types'
+import { PRESETS, TEMPLATES, keyFor, photoRuleOf, schemaOf, type Preset } from '../../lib/forms'
 import FormBuilder, { schemaProblem, toRows, toSchema } from './FormBuilder'
 
 const toLocal = (iso?: string) => { const d = iso ? new Date(iso) : new Date(Date.now() + 14 * 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16) }
@@ -47,6 +47,15 @@ export default function ListingForm({ initial, onSaved, hasResponses = false, in
     if (!initial.id) { setJoinMode(T.apply ? 'apply' : 'open'); setAppRows(toRows(T.apply ?? [])) }
     setL((x) => ({ ...x, type: t, unit_label: T.unit, pay_model: T.pay, requirements: x.requirements?.length && touched ? x.requirements : [...T.requirements],
       ...(T.pay === 'fixed' && !x.id ? { units_per_student: 1 } : {}) }))
+  }
+  /** Fill the whole gig from a ready-made one (questions, pay, who can join, wording). */
+  const applyPreset = (p: Preset) => {
+    if ((initial.id || touched || l.title) && !confirm(`Fill this gig with the “${p.name}” setup? Its questions and wording replace what’s here.`)) return
+    setRows(toRows(p.fields)); setPhoto(p.photo); setPhotoHint(p.photoHint); setTouched(false)
+    setJoinMode(p.listing.join_mode ?? 'open'); setAppRows(toRows(p.apply ?? []))
+    if (p.listing.audience) setAudience(p.listing.audience)
+    const { audience: _a, join_mode: _j, ...rest } = p.listing
+    setL((x) => ({ ...x, ...rest, type: p.type, category: p.category, requirements: [...(p.listing.requirements ?? [])] }))
   }
   const pickType = (t: GigType) => {
     if (!initial.id && !touched) return applyTemplate(t)
@@ -123,6 +132,17 @@ export default function ListingForm({ initial, onSaved, hasResponses = false, in
         </div>
       </div>
       <div>
+        <label className="label">Start from a ready-made gig <span className="font-normal text-ink-muted">(optional)</span></label>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {PRESETS.map((p) => (
+            <button type="button" key={p.id} onClick={() => applyPreset(p)} className="rounded-2xl border border-line bg-white p-3 text-left transition hover:border-ink/40">
+              <span className="block text-sm font-semibold">{CATEGORIES[p.category].emoji} {p.name}</span>
+              <span className="mt-0.5 block text-xs text-ink-muted">{p.blurb}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
         <label className="label">Kind of work</label>
         <div className="flex flex-wrap gap-2">
           {Object.entries(GIG_TYPES).map(([k, v]) => (
@@ -133,6 +153,15 @@ export default function ListingForm({ initial, onSaved, hasResponses = false, in
           {TEMPLATES[(l.type ?? 'other') as GigType].blurb}{' '}
           {(initial.id || touched) && <button type="button" onClick={() => { if (confirm('Replace the questions below with the starter form for this kind of work?')) applyTemplate(l.type as GigType) }} className="font-medium text-brand-600 underline underline-offset-2">Use the {GIG_TYPES[l.type as GigType].label.toLowerCase()} starter form</button>}
         </p>
+      </div>
+      <div>
+        <label className="label">Industry <span className="font-normal text-ink-muted">(helps people find it on the Gigs page)</span></label>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(CATEGORIES).map(([k, v]) => (
+            <button type="button" key={k} onClick={() => set('category', (l.category === k ? null : k) as Category | null)} aria-pressed={l.category === k}
+              className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${l.category === k ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white hover:border-ink/40'}`}>{v.emoji} {v.label}</button>
+          ))}
+        </div>
       </div>
       <div><label className="label">Title</label><input className="input" value={l.title ?? ''} onChange={(e) => set('title', e.target.value)} placeholder="Onboard 30 women-owned salons" /></div>
       <div><label className="label">One-liner <span className="font-normal text-ink-muted">(shows on the card)</span></label><input className="input" value={l.summary ?? ''} onChange={(e) => set('summary', e.target.value)} placeholder="Walk in, pitch Glowy in 2 mins, get paid." /></div>

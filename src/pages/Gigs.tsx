@@ -7,21 +7,24 @@ import { PayoutFeed } from '../components/Feeds'
 import { listListings, payoutFeed } from '../lib/api'
 import { isOpen } from '../lib/format'
 import { useAsync } from '../lib/session'
-import { GIG_TYPES, type GigType } from '../lib/types'
+import { CATEGORIES, GIG_TYPES, type Category, type GigType } from '../lib/types'
 
 export default function Gigs() {
   const { data, loading } = useAsync(() => listListings(), [])
   const paid = useAsync(() => payoutFeed(20), [])
   const [type, setType] = useState<GigType | 'all'>('all')
+  const [cat, setCat] = useState<Category | 'all'>('all')
   const [q, setQ] = useState('')
   const [showClosed, setShowClosed] = useState(false)
   const all = data ?? []
   const list = useMemo(() => all
     .filter((l) => type === 'all' || l.type === type)
+    .filter((l) => cat === 'all' || l.category === cat)
     .filter((l) => showClosed || isOpen(l))
-    .filter((l) => !q || `${l.title} ${l.summary} ${l.location} ${l.client_name}`.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => Number(isOpen(b)) - Number(isOpen(a))), [all, type, q, showClosed])
+    .filter((l) => !q || `${l.title} ${l.summary} ${l.location} ${l.client_name} ${l.category ? CATEGORIES[l.category]?.label : ''} ${GIG_TYPES[l.type]?.label}`.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => Number(isOpen(b)) - Number(isOpen(a))), [all, type, cat, q, showClosed])
   const types = (['all', ...Object.keys(GIG_TYPES)] as (GigType | 'all')[]).filter((t) => t === 'all' || all.some((l) => l.type === t))
+  const cats = (Object.keys(CATEGORIES) as Category[]).filter((c) => all.some((l) => l.category === c))
 
   return (
     <div className="container-x pb-16 pt-10 md:pt-16">
@@ -31,7 +34,20 @@ export default function Gigs() {
         <p className="mt-4 max-w-xl text-lg text-ink-muted md:text-xl">Paid jobs from real businesses. Pick one, do it, get paid to MoMo.</p>
       </motion.div>
       {(paid.data?.length ?? 0) >= 3 && <div className="mt-10"><PayoutFeed items={paid.data!} /></div>}
-      <div className="mt-10 flex flex-col gap-4 border-y border-line py-4 md:flex-row md:items-center md:justify-between">
+      {cats.length > 0 && (
+        <div className="mt-10" role="group" aria-label="Industry">
+          <div className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-muted">Industry</div>
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+            {(['all', ...cats] as (Category | 'all')[]).map((c) => (
+              <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition ${cat === c ? 'border-ink bg-ink font-medium text-white' : 'border-line bg-white text-ink-muted hover:border-ink/40 hover:text-ink'}`}>
+                {c === 'all' ? 'All industries' : `${CATEGORIES[c].emoji} ${CATEGORIES[c].label}`}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className={`${cats.length ? 'mt-4' : 'mt-10'} flex flex-col gap-4 border-y border-line py-4 md:flex-row md:items-center md:justify-between`}>
         <div className="-mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:px-0">
           {types.map((t) => (
             <button key={t} onClick={() => setType(t)} className={`relative shrink-0 rounded-full px-4 py-2 text-sm transition ${type === t ? 'font-medium text-white' : 'text-ink-muted hover:text-ink'}`}>

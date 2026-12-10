@@ -2,6 +2,7 @@ import { Star } from 'lucide-react'
 import { splitMulti } from '../lib/forms'
 import type { FormField } from '../lib/types'
 import AddressField from './AddressField'
+import { VideoField } from './Video'
 
 type Vals = Record<string, string>
 
@@ -18,6 +19,8 @@ export function FieldInput({ f, form, setForm }: { f: FormField; form: Vals; set
           onChange={set}
           onGps={(gps, acc) => { const n = { ...form }; if (gps) { n.gps = gps; n.gps_accuracy = acc ?? '' } else { delete n.gps; delete n.gps_accuracy } setForm(n) }} />
       )
+    case 'video':
+      return <VideoField value={v} onChange={set} maxSeconds={f.max_seconds ?? 60} required={f.required} />
     case 'long':
       return <textarea className="input min-h-[96px]" maxLength={1500} required={f.required} value={v} onChange={(e) => set(e.target.value)} placeholder={f.placeholder} />
     case 'yes_no':
@@ -78,4 +81,4 @@ export function FieldInput({ f, form, setForm }: { f: FormField; form: Vals; set
 }
 
 /** Is this question a wide one (full row)? */
-export const isWide = (f: FormField) => ['long', 'address', 'choice', 'multi', 'rating'].includes(f.type)
+export const isWide = (f: FormField) => ['long', 'address', 'choice', 'multi', 'rating', 'video'].includes(f.type)

@@ -8,6 +8,8 @@ import ResetPassword from './pages/ResetPassword'
 import Brief from './pages/Brief'
 import Business from './pages/Business'
 import Validate from './pages/Validate'
+import Research, { ResearchMethod } from './pages/Research'
+import Community from './pages/Community'
 import CaseStudies, { CaseStudyPage } from './pages/CaseStudies'
 import GigDetail from './pages/GigDetail'
 import Gigs from './pages/Gigs'
@@ -48,6 +50,9 @@ export default function App() {
           <Route path="brief" element={<Page><Brief /></Page>} />
           <Route path="business" element={<Page><Business /></Page>} />
           <Route path="validate" element={<Page><Validate /></Page>} />
+          <Route path="research" element={<Page><Research /></Page>} />
+          <Route path="research/:slug" element={<Page><ResearchMethod /></Page>} />
+          <Route path="community" element={<Page><Community /></Page>} />
           <Route path="case-studies" element={<Page><CaseStudies /></Page>} />
           <Route path="case-studies/:slug" element={<Page><CaseStudyPage /></Page>} />
           <Route path="admin" element={<Page><Admin /></Page>} />

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { ScrollProgress } from './motion'
-import { BadgeCheck, Briefcase, ChevronDown, Gift, LayoutDashboard, Lightbulb, LogOut, Menu, Search, ShieldCheck, X } from 'lucide-react'
+import { BadgeCheck, Briefcase, ChevronDown, Gift, LayoutDashboard, Lightbulb, LogOut, Menu, Microscope, Search, ShieldCheck, Users, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { DEMO, auth, listCaseStudies, resetDemo, seo } from '../lib/api'
@@ -64,13 +64,15 @@ export default function Layout() {
   const groups: NavGroup[] = [
     { label: 'Solutions', mobile: 'For founders & businesses', items: [
       { to: '/validate', label: 'Idea validation', desc: 'Test your idea with the right people before you build', icon: Lightbulb },
+      { to: '/research', label: 'Research', desc: 'Interviews, usability tests, surveys, pricing and more', icon: Microscope },
       { to: '/business', label: 'Field work', desc: 'Customer sign-ups, surveys and store checks across Ghana', icon: Briefcase },
     ] },
-    ...(hasCases ? [{ to: '/case-studies', label: 'Case studies' }] : []),
     { label: 'Earn', mobile: 'Earn with Gigotter', items: [
-      { to: '/gigs', label: 'Find work', desc: 'Paid small jobs, paid to MoMo', icon: Search },
-      { to: '/rewards', label: 'Rewards', desc: 'Swap points for airtime and data', icon: Gift, gift: true },
+      { to: '/gigs', label: 'Find work', desc: 'Paid gigs and studies, paid to MoMo', icon: Search },
+      { to: '/community', label: 'Our community', desc: 'Who’s on Gigotter, and who can join', icon: Users },
     ] },
+    { to: '/rewards', label: 'Rewards', gift: true },
+    ...(hasCases ? [{ to: '/case-studies', label: 'Case studies' }] : []),
   ]
   const isAdmin = profile?.role === 'admin'
   const account = [
@@ -100,7 +102,7 @@ export default function Layout() {
               ? <NavMenu key={g.label} group={g} />
               : (
                 <NavLink key={g.to} to={g.to} className={({ isActive }) => `relative isolate rounded-full px-4 py-2 text-sm transition ${isActive ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink'}`}>
-                  {({ isActive }) => (<>{isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-brand-50" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}{g.label}</>)}
+                  {({ isActive }) => (<>{isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-brand-50" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}<span className="inline-flex items-center gap-1.5">{g.gift && <GiftBadge />}{g.label}</span></>)}
                 </NavLink>
               )))}
           </nav>
@@ -131,7 +133,7 @@ export default function Layout() {
                         <div className="pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-ink-muted">{g.mobile}</div>
                         {g.items.map((it) => <NavLink key={it.to} to={it.to} className="flex items-center gap-2.5 py-2.5 text-lg font-medium">{it.gift ? <GiftBadge size="lg" /> : <it.icon className="h-5 w-5 text-ink-muted" />}{it.label}</NavLink>)}
                       </div>
-                    ) : <NavLink to={g.to} className="flex items-center gap-2.5 border-b border-line py-4 text-lg font-medium">{g.label}</NavLink>}
+                    ) : <NavLink to={g.to} className="flex items-center gap-2.5 border-b border-line py-4 text-lg font-medium">{g.gift && <GiftBadge size="lg" />}{g.label}</NavLink>}
                   </motion.div>
                 ))}
                 {user && <div className="pt-4 text-xs font-medium uppercase tracking-wider text-ink-muted">Your account</div>}
@@ -155,6 +157,7 @@ export default function Layout() {
             <div className="mb-4 text-ink-muted">Solutions</div>
             <div className="space-y-3">
               <Link to="/validate" className="link-u block w-fit">Idea validation</Link>
+              <Link to="/research" className="link-u block w-fit">Research</Link>
               <Link to="/business" className="link-u block w-fit">Field work</Link>
               {hasCases && <Link to="/case-studies" className="link-u block w-fit">Case studies</Link>}
               <Link to="/business#pricing" className="link-u block w-fit">Pricing</Link>
@@ -165,6 +168,7 @@ export default function Layout() {
             <div className="mb-4 text-ink-muted">Earn</div>
             <div className="space-y-3">
               <Link to="/gigs" className="link-u block w-fit">Find work</Link>
+              <Link to="/community" className="link-u block w-fit">Our community</Link>
               <Link to="/signup" className="link-u block w-fit">Get verified</Link>
               <Link to="/rewards" className="link-u block w-fit">Rewards</Link>
             </div>
@@ -217,7 +221,7 @@ function AccountMenu({ initials, name, email, items, onLogout }: {
 }
 
 type NavItem = { to: string; label: string; desc: string; icon: ComponentType<{ className?: string }>; gift?: boolean }
-type NavGroup = { label: string; mobile: string; items: NavItem[] } | { to: string; label: string }
+type NavGroup = { label: string; mobile: string; items: NavItem[] } | { to: string; label: string; gift?: boolean }
 
 /** A top-menu item that opens a small panel of links (click, hover or keyboard; Escape closes). */
 function NavMenu({ group }: { group: { label: string; items: NavItem[] } }) {
@@ -240,7 +244,7 @@ function NavMenu({ group }: { group: { label: string; items: NavItem[] } }) {
   const leave = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 150) }
   return (
     <div ref={ref} className="relative" onMouseEnter={enter} onMouseLeave={leave}>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true"
+      <button type="button" onClick={(e) => setOpen((o) => (e.detail === 0 ? !o : true))} aria-expanded={open} aria-haspopup="true"
         className={`relative isolate inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm transition ${active ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink'}`}>
         {active && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-brand-50" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
         {group.label}<ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />

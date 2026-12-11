@@ -57,6 +57,18 @@
       "destination": "/api/page?path=/case-studies/:slug"
     },
     {
+      "source": "/research",
+      "destination": "/api/page?path=/research"
+    },
+    {
+      "source": "/research/:slug",
+      "destination": "/api/page?path=/research/:slug"
+    },
+    {
+      "source": "/community",
+      "destination": "/api/page?path=/community"
+    },
+    {
       "source": "/gigs/:id",
       "destination": "/api/page?path=/gigs/:id"
     },

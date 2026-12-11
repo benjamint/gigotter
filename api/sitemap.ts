@@ -22,12 +22,12 @@ export default async function handler() {
   ])
   const skip = new Set(hidden.map((h) => h.path))
   const pages = SEO_DEFAULTS.filter((p) => !skip.has(p.path) && !['/privacy', '/terms'].includes(p.path))
-  const prio: Record<string, string> = { '/': '1.0', '/business': '0.9', '/validate': '0.9', '/case-studies': '0.7', '/gigs': '0.9', '/brief': '0.7' }
+  const prio: Record<string, string> = { '/': '1.0', '/business': '0.9', '/validate': '0.9', '/research': '0.9', '/community': '0.7', '/case-studies': '0.7', '/gigs': '0.9', '/brief': '0.7' }
   const url = (loc: string, extra = '') => `  <url><loc>${loc}</loc>${extra}</url>`
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${[
-    ...pages.map((p) => url(`${SITE}${p.path}`, `<changefreq>${p.path === '/gigs' ? 'daily' : 'weekly'}</changefreq><priority>${prio[p.path] ?? '0.5'}</priority>`)),
+    ...pages.map((p) => url(`${SITE}${p.path}`, `<changefreq>${p.path === '/gigs' ? 'daily' : 'weekly'}</changefreq><priority>${prio[p.path] ?? (p.path.startsWith('/research/') ? '0.8' : '0.5')}</priority>`)),
     url(`${SITE}/privacy`, '<priority>0.2</priority>'), url(`${SITE}/terms`, '<priority>0.2</priority>'),
     ...cases.map((c) => url(`${SITE}/case-studies/${c.slug}`, `<lastmod>${c.updated_at.slice(0, 10)}</lastmod><priority>0.6</priority>`)),
     ...gigs.map((g) => url(`${SITE}/gigs/${g.id}`, `<lastmod>${g.created_at.slice(0, 10)}</lastmod><priority>0.8</priority>`)),

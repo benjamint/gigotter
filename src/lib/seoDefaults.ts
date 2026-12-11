@@ -3,6 +3,8 @@
  * (especially businesses). Admins can change them in Admin › SEO; these are the starting point and the fallback.
  * Shared by the website and the server functions in /api, so keep it free of browser-only code.
  */
+import { METHODS } from './methods.js'
+
 export interface SeoPage { path: string; label: string; title: string; description: string; keywords: string; noindex?: boolean }
 
 export const SITE = 'https://gigotter.com'
@@ -49,6 +51,19 @@ export const SEO_DEFAULTS: SeoPage[] = [
     title: 'Join Gigotter: get paid for small jobs in Ghana',
     description: 'Sign up in 2 minutes, get verified with your Ghana Card, and start doing paid gigs for real businesses. Paid to mobile money.',
     keywords: 'sign up Gigotter, gig jobs Ghana, earn money Ghana',
+  },
+  {
+    path: '/research', label: 'Research',
+    title: 'User & market research in Ghana | Gigotter',
+    description: 'User interviews, usability testing, concept testing, discovery, surveys, creative testing and pricing research with the right people across Ghana.',
+    keywords: 'user research Ghana, market research Ghana, UX research Accra, research company Ghana, qualitative research Ghana, quantitative research Ghana',
+  },
+  ...METHODS.map((m) => ({ path: `/research/${m.slug}`, label: `Research · ${m.name}`, title: m.seoTitle, description: m.seoDescription, keywords: m.keywords })),
+  {
+    path: '/community', label: 'Our community',
+    title: 'Get paid for your opinion in Ghana | Join Gigotter',
+    description: 'Students, workers, traders, parents and professionals across Ghana get paid to MoMo for focus groups, interviews, surveys, app tests and small jobs.',
+    keywords: 'paid surveys Ghana, paid focus groups Accra, earn money Ghana, get paid for opinion Ghana, student jobs Ghana, research participant Ghana',
   },
   {
     path: '/case-studies', label: 'Case studies',

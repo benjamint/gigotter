@@ -74,7 +74,7 @@ export default async function handler(req: any, res: any) {
     ])
     const cs = cases[0] ?? null
     const settings = settingsRows[0] ?? {}
-    const fallback = path.startsWith('/case-studies') ? '/case-studies' : '/gigs'
+    const fallback = path.startsWith('/case-studies') ? '/case-studies' : path.startsWith('/research') ? '/research' : '/gigs'
     const page = gig || cs ? null : seoFor(PAGES.has(path) ? path : fallback, rows)
     const title = gig ? `${gig.title} | ${gig.currency === 'PTS' ? 'Gig' : 'Paid gig'} in Ghana · Gigotter`
       : cs ? `${cs.title} | Gigotter case study` : page!.title
@@ -93,7 +93,7 @@ export default async function handler(req: any, res: any) {
     html = setMeta(html, 'property', 'og:locale', 'en_GH')
     if (settings.google_verification) html = setMeta(html, 'name', 'google-site-verification', settings.google_verification)
     if (settings.bing_verification) html = setMeta(html, 'name', 'msvalidate.01', settings.bing_verification)
-    if (page?.noindex || (path.startsWith('/gigs/') && !gig) || (path.startsWith('/case-studies/') && !cs)) html = setMeta(html, 'name', 'robots', 'noindex')
+    if (page?.noindex || (path.startsWith('/gigs/') && !gig) || (path.startsWith('/case-studies/') && !cs) || (path.startsWith('/research/') && !PAGES.has(path))) html = setMeta(html, 'name', 'robots', 'noindex')
 
     const ld: object[] = [orgJsonLd(settings)]
     if (path === '/') ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Gigotter', url: SITE })

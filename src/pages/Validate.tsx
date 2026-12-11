@@ -148,7 +148,7 @@ export default function Validate() {
           <ul className="mt-8 space-y-3">
             {GET.map((t) => <li key={t} className="flex items-center gap-3 font-medium"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600"><Check className="h-4 w-4" /></span>{t}</li>)}
           </ul>
-          <p className="mt-8 text-sm text-ink-muted">Need field work instead, like customer sign-ups or store checks? <Link to="/business" className="link-u font-medium text-ink">See field work</Link></p>
+          <p className="mt-8 text-sm text-ink-muted">Want a specific method, like usability testing or pricing research? <Link to="/research" className="link-u font-medium text-ink">See all research methods</Link>. Need field work instead? <Link to="/business" className="link-u font-medium text-ink">See field work</Link>.</p>
         </Reveal>
         <Reveal delay={0.1}>
           <div className="min-w-0 rounded-[22px] border border-line bg-white p-5 shadow-[0_18px_50px_-30px_rgba(16,41,31,.35)] md:ml-auto md:max-w-[440px]"><BarsMock /></div>

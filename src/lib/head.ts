@@ -35,7 +35,7 @@ export function headForPath(path: string) {
   if (PRIVATE_PATHS.some((p) => clean === p.replace(/\/$/, '') || clean.startsWith(p.endsWith('/') ? p : `${p}/`))) {
     return setHead({ title: 'Gigotter', noindex: true })
   }
-  if (/^\/gigs\/[^/]+$/.test(clean)) return
+  if (/^\/(gigs|case-studies)\/[^/]+$/.test(clean)) return
   const s = seoFor(clean, rows)
   if (s) setHead({ title: s.title, description: s.description, path: clean, noindex: s.noindex })
   else setHead({ title: 'Gigotter: get paid for small jobs in Ghana', path: clean })

@@ -10,9 +10,15 @@ export const SITE = 'https://gigotter.com'
 export const SEO_DEFAULTS: SeoPage[] = [
   {
     path: '/', label: 'Home',
-    title: 'Gigotter: field agents, surveys & paid gigs in Ghana',
-    description: 'Hire verified field agents anywhere in Ghana for customer sign-ups, surveys, store visits and focus groups. Students and young people earn to mobile money.',
-    keywords: 'field agents Ghana, gig work Ghana, market research Ghana, paid gigs Accra, student jobs Ghana',
+    title: 'Idea validation & field work in Ghana | Gigotter',
+    description: 'Test your idea with the right people before you build it, or get customers signed up, surveys done and shops checked anywhere in Ghana. Proof and results, pay only for real work.',
+    keywords: 'idea validation Ghana, focus groups Accra, user testing Ghana, field agents Ghana, market research Ghana, startup validation Africa',
+  },
+  {
+    path: '/validate', label: 'Idea validation',
+    title: 'Validate your startup idea with real people in Ghana | Gigotter',
+    description: 'Focus groups, design thinking workshops, app testing and interviews with the exact people you want to reach in Ghana. Recordings, findings and next steps, before you build.',
+    keywords: 'idea validation Ghana, focus group Accra, user research Ghana, usability testing Ghana, design thinking workshop Accra, test my app Ghana, Gen Z research Ghana, startup validation Africa',
   },
   {
     path: '/business', label: 'For businesses',
@@ -43,6 +49,12 @@ export const SEO_DEFAULTS: SeoPage[] = [
     title: 'Join Gigotter: get paid for small jobs in Ghana',
     description: 'Sign up in 2 minutes, get verified with your Ghana Card, and start doing paid gigs for real businesses. Paid to mobile money.',
     keywords: 'sign up Gigotter, gig jobs Ghana, earn money Ghana',
+  },
+  {
+    path: '/case-studies', label: 'Case studies',
+    title: 'Case studies: field work & idea validation in Ghana | Gigotter',
+    description: 'Real projects from Gigotter: customers signed up, surveys run and ideas tested with real people across Ghana, and what came out of them.',
+    keywords: 'Gigotter case studies, market research Ghana results, focus group case study Ghana',
   },
   { path: '/privacy', label: 'Privacy', title: 'Privacy policy | Gigotter', description: 'How Gigotter collects, uses and protects your information.', keywords: '' },
   { path: '/terms', label: 'Terms', title: 'Terms of use | Gigotter', description: 'The terms for using Gigotter as a member or a business.', keywords: '' },

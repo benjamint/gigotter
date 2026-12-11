@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, Camera, Check, FileSpreadsheet, MapPin, ShieldCheck, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import BriefForm, { type BriefPreset } from '../components/BriefForm'
 import FAQ from '../components/Faq'
 import { Magnetic, SplitReveal } from '../components/motion'
@@ -20,12 +20,6 @@ const GOALS: { tag: string; type: GigType; t: string; d: string; cta: string; bg
   { tag: 'Surveys and price checks', type: 'research', t: 'Surveys and price checks.', bg: 'bg-[#d6e4d9]', cta: 'Plan a survey',
     d: 'In person, by phone or online. All answers come back in one spreadsheet, with photos and locations.',
     ui: <SheetMock /> },
-  { tag: 'Product feedback', type: 'app_testing', t: 'See how people really buy.', bg: 'bg-brand-50', cta: 'Get feedback',
-    d: 'Find out how people choose and pay, test your app or website, or try a mystery shop. Clear answers from the people you want to reach.',
-    ui: <BarsMock /> },
-  { tag: 'Focus groups', type: 'focus_group', t: 'The right people in the room.', bg: 'bg-[#c9d6c8]', cta: 'Plan a focus group',
-    d: 'Choose by age, gender, job and your own questions. You see everyone who applies and pick. We handle attendance and payment.',
-    ui: <ShortlistMock /> },
 ]
 
 const QUALITY: [any, string, string][] = [
@@ -79,12 +73,12 @@ export default function Business({ toForm = false }: { toForm?: boolean }) {
       <HeroOlive>
         <div className="grid items-center gap-12 md:grid-cols-[1.05fr_.95fr] md:gap-16">
           <div>
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="eyebrow">For businesses</motion.div>
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="eyebrow">Field work</motion.div>
             <h1 className="mt-6 text-[clamp(2.5rem,5.6vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
-              <SplitReveal delay={0.1}>Trusted people to <span className="em">get your work done</span> in Ghana.</SplitReveal>
+              <SplitReveal delay={0.1}>Work done on the ground across Ghana. <span className="em">Pay only for results you can see.</span></SplitReveal>
             </h1>
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.7, ease: EASE }} className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted md:text-xl">
-              Our checked people sign up your customers, run your surveys, visit shops and fill your focus groups. You get a photo and location for each job, and only pay for work that passes our check.
+              Our checked people sign up your customers, run your surveys and visit shops and markets. You get a photo and location for each job, and only pay for work that passes our check.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.7, ease: EASE }} className="mt-9 flex flex-wrap gap-3">
               <Magnetic><button type="button" onClick={() => toBrief()} className="btn-primary px-7 py-3.5">Tell us what you need <ArrowRight className="h-4 w-4" /></button></Magnetic>
@@ -113,6 +107,7 @@ export default function Business({ toForm = false }: { toForm?: boolean }) {
       <section className="container-x py-24 md:py-32">
         <Reveal><SectionHead eyebrow="What we do" title={<SplitReveal inView>What do you need <span className="em">done?</span></SplitReveal>}
           body="Pick one or mix them. We plan each job around what you need." /></Reveal>
+        <p className="mt-4 text-[15px] text-ink-muted">Testing a new idea or product instead? <Link to="/validate" className="link-u font-medium text-ink">See idea validation</Link>: focus groups, app testing and design thinking workshops.</p>
         <StackCards>
           {GOALS.map((g) => (
             <article key={g.tag} className={`grid items-center gap-8 rounded-[28px] border border-line p-6 md:grid-cols-2 md:gap-14 md:p-12 ${g.bg}`}>
@@ -252,7 +247,7 @@ function SheetMock() {
   )
 }
 
-function BarsMock() {
+export function BarsMock() {
   const bars: [string, number][] = [['Delivery fee was a surprise', 46], ['MoMo payment failed', 28], ['Couldn’t find my size', 18], ['Something else', 8]]
   return (
     <>
@@ -271,7 +266,7 @@ function BarsMock() {
   )
 }
 
-function ShortlistMock() {
+export function ShortlistMock() {
   const people: [string, string, string, string][] = [['EA', 'Efua A.', '29 · Product designer', 'Selected'], ['KM', 'Kofi M.', '21 · Student, UG', 'Selected'], ['NB', 'Naa B.', '34 · Trader', 'Shortlisted'], ['YO', 'Yaw O.', '25 · Nurse', 'Applied']]
   return (
     <>

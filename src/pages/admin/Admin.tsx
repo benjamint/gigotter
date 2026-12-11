@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, BarChart3, HardDrive, Gift, Check, Download, Edit3, Inbox, LayoutGrid, Mail, MailWarning, Plus, QrCode, Quote, Share2, Trash2, Users, Wallet, X, Briefcase, UserCog, Search } from 'lucide-react'
+import { ArrowRight, BarChart3, HardDrive, Gift, Check, Download, Edit3, Inbox, LayoutGrid, Mail, MailWarning, Plus, QrCode, Quote, Share2, Trash2, Users, Wallet, X, Briefcase, UserCog, Search, BookOpen } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { CountUp, Empty, KycPill, Modal, PageLoader, Spinner, SubPill, useToast } from '../../components/ui'
@@ -17,6 +17,7 @@ import ShareGig from '../../components/ShareGig'
 import Briefs from './Briefs'
 import Team from './Team'
 import Seo from './Seo'
+import CaseStudiesAdmin from './CaseStudies'
 import { subTitle } from '../../lib/forms'
 import { csvCell } from '../../lib/security'
 
@@ -28,6 +29,7 @@ const TABS = [
   { k: 'work', l: 'Work & payouts', i: Wallet },
   { k: 'rewards', l: 'Rewards', i: Gift },
   { k: 'briefs', l: 'Briefs', i: Inbox },
+  { k: 'cases', l: 'Case studies', i: BookOpen },
   { k: 'testimonials', l: 'Testimonials', i: Quote },
   { k: 'qr', l: 'QR codes', i: QrCode },
   { k: 'seo', l: 'SEO', i: Search },
@@ -78,6 +80,7 @@ export default function Admin() {
             {tab === 'work' && <Work subs={d.subs} reload={data.reload} />}
             {tab === 'rewards' && <Rewards profiles={d.profiles} />}
             {tab === 'briefs' && <Briefs reqs={d.requests} reload={data.reload} />}
+            {tab === 'cases' && <CaseStudiesAdmin />}
             {tab === 'testimonials' && <Testimonials />}
             {tab === 'qr' && <QrCodes />}
             {tab === 'seo' && <Seo />}

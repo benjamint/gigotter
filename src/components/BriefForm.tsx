@@ -10,7 +10,12 @@ import { GIG_TYPES, type GigType } from '../lib/types'
 export interface BriefPreset { work_type?: GigType; package?: string; n: number }
 
 /** The business brief form (sends to the Briefs inbox in admin). */
-export default function BriefForm({ preset }: { preset?: BriefPreset }) {
+export default function BriefForm({ preset, tag, placeholder = 'e.g. Get 100 market traders in Makola to try our POS app' }: {
+  preset?: BriefPreset
+  /** Added in front of the brief so the Briefs inbox shows where it came from, e.g. "Idea validation". */
+  tag?: string
+  placeholder?: string
+}) {
   const toast = useToast()
   const [f, setF] = useState({ name: '', email: '', phone: '', company: '', need: '', budget: '', deadline: '', location: '', work_type: '' })
   const [files, setFiles] = useState<File[]>([])
@@ -35,7 +40,7 @@ export default function BriefForm({ preset }: { preset?: BriefPreset }) {
     if (!/^\d{7,15}$/.test(f.phone.replace(/\D/g, ''))) return toast('Add a phone number we can reach you on', 'err')
     setBusy(true)
     try {
-      const bad = await createRequest({ ...f, phone: f.phone.trim(), company: f.company || null, budget: f.budget || null, deadline: f.deadline || null, location: f.location || null, work_type: f.work_type || null }, files)
+      const bad = await createRequest({ ...f, need: tag ? `[${tag}] ${f.need.trim()}` : f.need, phone: f.phone.trim(), company: f.company || null, budget: f.budget || null, deadline: f.deadline || null, location: f.location || null, work_type: f.work_type || null }, files)
       setFailed(bad); startCooldown('brief', 120); setDone(true)
     }
     catch (err: any) { toast(friendlyError(err.message), 'err') } finally { setBusy(false) }
@@ -80,7 +85,7 @@ export default function BriefForm({ preset }: { preset?: BriefPreset }) {
             ))}
           </div>
         </div>
-        <div><label className="label">What do you need done?</label><textarea className="input min-h-[120px]" required minLength={10} maxLength={4000} value={f.need} onChange={set('need')} placeholder="e.g. Get 100 market traders in Makola to try our POS app" /></div>
+        <div><label className="label">What do you need done?</label><textarea className="input min-h-[120px]" required minLength={10} maxLength={tag ? 3960 : 4000} value={f.need} onChange={set('need')} placeholder={placeholder} /></div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="label">Budget</label><input className="input" maxLength={80} value={f.budget} onChange={set('budget')} placeholder="₵2,000" /></div>
           <div><label className="label">Deadline</label><input className="input" maxLength={80} value={f.deadline} onChange={set('deadline')} placeholder="End of month" /></div>

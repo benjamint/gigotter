@@ -1,5 +1,5 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
-import { ArrowRight, BadgeCheck, Check, ClipboardList, Handshake, MessagesSquare, Package, Search, ShieldCheck, Smartphone, Wallet } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Camera, Check, ClipboardList, Handshake, MessagesSquare, Package, Search, ShieldCheck, Smartphone } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import GigCard from '../components/GigCard'
@@ -7,9 +7,10 @@ import { Reveal, SectionHead } from '../components/ui'
 import { PayoutFeed, TestimonialStrip } from '../components/Feeds'
 import FAQ from '../components/Faq'
 import { HeroOlive, StackCards, StatStrip, ZoomPhoto } from '../components/v2'
-import { listListings, listTestimonials, payoutFeed } from '../lib/api'
+import { listCaseStudies, listListings, listTestimonials, payoutFeed } from '../lib/api'
+import { CaseCard } from './CaseStudies'
 import { isOpen } from '../lib/format'
-import { IMG } from '../lib/images'
+import { GIG_COVERS, IMG } from '../lib/images'
 import { useAsync, useSession } from '../lib/session'
 import { Magnetic, SplitReveal, useSpotlight } from '../components/motion'
 
@@ -21,75 +22,126 @@ export default function Landing() {
   const live = (gigs.data ?? []).filter(isOpen)
   const paid = useAsync(() => payoutFeed(20), [])
   const quotes = useAsync(() => listTestimonials(), [])
+  const cases = useAsync(() => listCaseStudies(), [])
   const cta = user ? '/gigs' : '/signup'
 
   return (
     <>
-      {/* ───────── HERO ───────── */}
+      {/* ───────── HERO: founders and businesses first, earners one click away ───────── */}
       <HeroOlive>
         <div className="grid items-center gap-12 md:grid-cols-[1.05fr_.95fr] md:gap-16">
-          <div>
+          <div className="min-w-0">
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}
               className="inline-flex items-center gap-2 rounded-full border border-ink/[.07] bg-white/80 px-3 py-1.5 text-xs font-medium text-ink-soft backdrop-blur">
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-40" /><span className="relative h-2 w-2 rounded-full bg-brand-500" /></span>
-              {live.length ? `${live.length} paid job${live.length === 1 ? '' : 's'} open now` : 'Paid jobs for students and anyone in Ghana'}
+              Verified people across Ghana
             </motion.div>
-            <h1 className="mt-6 text-[clamp(2.75rem,7vw,5.75rem)] font-semibold leading-[.98] tracking-[-0.045em]">
-              <SplitReveal delay={0.1}>Do small jobs. <span className="em">Get paid to MoMo.</span></SplitReveal>
+            <h1 className="mt-6 text-[clamp(2.6rem,6.4vw,5.25rem)] font-semibold leading-[.98] tracking-[-0.045em]">
+              <SplitReveal delay={0.1}>Real people across Ghana. <span className="em">For your ideas and your business.</span></SplitReveal>
             </h1>
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 0.7, ease: EASE }}
-              className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink-muted md:text-xl">
-              Real businesses in Ghana need people to sign up customers, answer surveys and visit shops. Pick a job, do it in your free time, and get paid to your mobile money.
+              className="mt-6 max-w-[36rem] text-lg leading-relaxed text-ink-muted md:text-xl">
+              Test an idea with the right people before you build it, or get customers signed up, surveys done and shops checked anywhere in Ghana. You get proof and results, and pay only for work that’s real.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65, duration: 0.7, ease: EASE }} className="mt-9 flex flex-wrap gap-3">
-              <Magnetic><Link to={cta} className="btn-primary px-7 py-3.5">Find paid work <ArrowRight className="h-4 w-4" /></Link></Magnetic>
-              <Link to="/business" className="btn-ghost px-7 py-3.5">I’m a business</Link>
+              <Magnetic><Link to="/validate" className="btn-primary px-7 py-3.5">Validate an idea <ArrowRight className="h-4 w-4" /></Link></Magnetic>
+              <Link to="/business" className="btn-ghost px-7 py-3.5">Get field work done</Link>
             </motion.div>
-            {!user && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.75 }} className="mt-4 text-sm text-ink-muted">
-              Not a student? <Link to="/signup?type=general" className="link-u font-medium text-ink">You can join too</Link>
-            </motion.p>}
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.75 }} className="mt-5 text-sm text-ink-muted">
+              Want to earn? <Link to={cta} className="link-u font-medium text-ink">Find paid work</Link>{live.length > 0 && <span> · {live.length} job{live.length === 1 ? '' : 's'} open now</span>}
+            </motion.p>
             <motion.div initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.08, delayChildren: 0.8 } } }} className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink-muted">
-              {[[ShieldCheck, 'Everyone is ID-checked'], [Wallet, 'Paid to MoMo'], [BadgeCheck, 'Free to join']].map(([I, t]: any) => (
+              {[[ShieldCheck, 'Everyone is ID-checked'], [Camera, 'Proof with every result'], [BadgeCheck, 'Pay only for real work']].map(([I, t]: any) => (
                 <motion.span key={t} variants={{ h: { opacity: 0, y: 6 }, s: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } } }} className="flex items-center gap-2"><I className="h-4 w-4 text-brand-600" />{t}</motion.span>
               ))}
             </motion.div>
           </div>
 
-          <div className="relative pb-9">
+          <div className="relative min-w-0 pb-9">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 1.1, ease: EASE }}>
-              <ZoomPhoto src={IMG.hero} alt="Students in Accra, smiling, phones in hand" eager className="aspect-[4/5] max-h-[640px] w-full" />
+              <ZoomPhoto src={IMG.hero} alt="Young people in Accra, smiling, phones in hand" eager className="aspect-[4/5] max-h-[640px] w-full" />
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8, ease: EASE }}
               className="absolute bottom-0 left-3 w-[min(300px,82%)] motion-safe:animate-float rounded-[22px] border border-line bg-white p-4 shadow-[0_18px_50px_-24px_rgba(16,41,31,.35)] md:-left-8">
-              <div className="flex items-center gap-3">
-                <img src="/images/mtn.jpg" alt="MTN MoMo" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl object-cover" />
-                <div><div className="text-xs text-ink-muted">Payment sent · MTN MoMo</div><div className="font-display text-[28px] font-semibold leading-tight tracking-[-0.03em]"><Ticker to={450} delay={1.2} decimals={2} /></div></div>
-              </div>
-              <div className="mt-3 flex justify-between border-t border-line pt-3 text-xs text-ink-muted"><span>9 salons signed up</span><span>Example payout</span></div>
+              <div className="flex items-center justify-between gap-3 text-sm"><b className="font-semibold">Focus group · results</b><span className="chip shrink-0 bg-sand text-ink-muted">Example</span></div>
+              <div className="mt-3 flex justify-between text-sm"><span className="text-ink-muted">Who</span><b>Gen Z music streamers</b></div>
+              <div className="mt-1.5 flex justify-between text-sm"><span className="text-ink-muted">Took part</span><b className="tabular-nums">8 of 8</b></div>
+              <div className="mt-1.5 flex justify-between text-sm"><span className="text-ink-muted">Would pay for it</span><b className="tabular-nums">5 of 8</b></div>
             </motion.div>
           </div>
         </div>
       </HeroOlive>
 
-      {/* ───────── STATS ───────── */}
-      <section className="container-x pt-14">
-        <StatStrip items={[[24, 'h', 'To check your work'], [100, '%', 'Paid to mobile money'], [0, '', 'To join', '₵'], [5, ' min', 'To get checked']]} />
+      {/* ───────── THREE PATHS ───────── */}
+      <section className="container-x py-24 md:py-32">
+        <Reveal><SectionHead eyebrow="What we do" title={<SplitReveal inView>Test an idea, get work done, <span className="em">or earn.</span></SplitReveal>} /></Reveal>
+        <div className="mt-12 grid gap-4 lg:grid-cols-3">
+          <Audience to="/validate" tone="bg-brand-50" tag="Idea validation" title="Know if it works before you build it."
+            points={['Focus groups and design thinking sessions', 'App and prototype testing with real users', 'Recordings, findings and next steps']}
+            cta="Validate an idea" img={GIG_COVERS.focus_group} alt="People around a table talking" />
+          <Audience to="/business" tone="bg-[#d6e4d9]" tag="Field work" title="Work done on the ground, anywhere in Ghana."
+            points={['Customer sign-ups, surveys and shop visits', 'A photo and location with every job', 'Pay only for work that passes our check']}
+            cta="Get field work done" img={IMG.step2} alt="Talking with a shop owner" delay={0.06} />
+          <Audience to={cta} tone="bg-[#c9d6c8]" tag="Earn" title="Paid work that fits around your day."
+            points={['Check your ID once', 'Every job shows the pay and what to do', 'Get paid to MoMo when your work passes our check']}
+            cta="Find paid work" img={IMG.auth} alt="Students on campus" delay={0.12} />
+        </div>
       </section>
 
-      {/* ───────── OPEN GIGS ───────── */}
-      <section id="gigs" className="mt-16 scroll-mt-24 bg-sand py-20 md:py-24">
+      {/* ───────── HOW IT WORKS (for buyers) ───────── */}
+      <section className="mx-2 rounded-[clamp(28px,4vw,44px)] bg-brand-900 py-20 text-white md:mx-3 md:py-28">
+        <div className="container-x">
+          <Reveal>
+            <div className="eyebrow !text-white/60 before:!bg-brand-200">How it works</div>
+            <h2 className="mt-4 max-w-3xl text-[clamp(2.1rem,4.8vw,3.6rem)] leading-[1.04] tracking-[-0.035em] text-white">You tell us. We find the people. <span className="text-brand-200">You get the proof.</span></h2>
+          </Reveal>
+          <div className="mt-12 grid gap-3 md:grid-cols-3">
+            {BUYER_STEPS.map((s, i) => (
+              <Reveal key={s.t} delay={i * 0.06} className="h-full">
+                <div className="flex h-full min-h-[200px] flex-col rounded-[22px] border border-white/15 p-6">
+                  <span className="text-xs tracking-[0.08em] text-white/50">STEP {i + 1}</span>
+                  <h3 className="mt-auto pt-8 text-xl tracking-[-0.02em] text-white">{s.t}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-white/60">{s.d}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link to="/validate" className="btn bg-white px-6 py-3 text-ink hover:bg-brand-50">Validate an idea <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/business" className="btn border border-white/20 px-6 py-3 text-white hover:bg-white/10">Get field work done</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── CASE STUDIES (only once some are published) ───────── */}
+      {(cases.data?.length ?? 0) > 0 && (
+        <section className="container-x pt-24 md:pt-32">
+          <Reveal className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHead eyebrow="Case studies" title={<SplitReveal inView>Real projects. <span className="em">Real results.</span></SplitReveal>} />
+            <Link to="/case-studies" className="group inline-flex items-center gap-2 text-sm font-medium">All case studies <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {cases.data!.slice(0, 3).map((c, i) => <Reveal key={c.id} delay={i * 0.06} className="h-full"><CaseCard c={c} /></Reveal>)}
+          </div>
+        </section>
+      )}
+
+      {/* ───────── EARN WITH GIGOTTER ───────── */}
+      <section id="gigs" className="mt-24 scroll-mt-24 bg-sand py-20 md:mt-32 md:py-24">
         <div className="container-x">
           <Reveal className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHead eyebrow={live.length ? `${live.length} open now` : 'Open now'} title={<SplitReveal inView>Jobs you can start this week.</SplitReveal>} />
+            <SectionHead eyebrow="Earn with Gigotter" title={<SplitReveal inView>Paid jobs you can start <span className="em">this week.</span></SplitReveal>}
+              body="Students and anyone in Ghana. Get checked once, pick a job, get paid to your mobile money." />
             <Link to="/gigs" className="group inline-flex items-center gap-2 text-sm font-medium">See all jobs <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
           </Reveal>
+          <div className="mt-10"><StatStrip items={[[24, 'h', 'To check your work'], [100, '%', 'Paid to mobile money'], [0, '', 'To join', '₵'], [5, ' min', 'To get checked']]} /></div>
           {gigs.loading && !gigs.data ? (
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
               {[0, 1, 2].map((i) => <div key={i} className={`h-80 animate-pulse rounded-3xl bg-white/70 ${i ? 'hidden sm:block' : ''}`} />)}
             </div>
           ) : live.length ? (
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {live.slice(0, 6).map((l, i) => <div key={l.id} className={i >= 3 ? 'hidden sm:block' : ''}><GigCard l={l} i={i} /></div>)}
+              {live.slice(0, 3).map((l, i) => <GigCard key={l.id} l={l} i={i} />)}
             </div>
           ) : (
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-white p-6 md:p-8">
@@ -101,22 +153,9 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ───────── TWO SIDES ───────── */}
+      {/* ───────── HOW EARNING WORKS ───────── */}
       <section className="container-x py-24 md:py-32">
-        <Reveal><SectionHead eyebrow="Who it’s for" title={<SplitReveal inView>Earn money, or get work done.</SplitReveal>} /></Reveal>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          <Audience to={cta} tone="bg-[#c9d6c8]" tag="For people who want to earn" title="Paid work that fits around your day."
-            points={['Check your ID once', 'Every job shows the pay and what to do', 'Get paid to MoMo when your work passes our check']}
-            cta="Find paid work" img={IMG.auth} alt="Students on campus" />
-          <Audience to="/business" tone="bg-brand-50" tag="For businesses" title="Trusted people to sign up customers, run surveys and more."
-            points={['Customer sign-ups, surveys, shop visits and focus groups', 'A photo and location with every job', 'Pay only for work that passes our check']}
-            cta="Tell us what you need" img={IMG.business} alt="A founder at work" delay={0.08} />
-        </div>
-      </section>
-
-      {/* ───────── HOW IT WORKS ───────── */}
-      <section className="container-x pb-24 md:pb-32">
-        <Reveal><SectionHead eyebrow="How it works" title={<SplitReveal inView>Three steps to your <span className="em">first payment.</span></SplitReveal>} /></Reveal>
+        <Reveal><SectionHead eyebrow="For people who want to earn" title={<SplitReveal inView>Three steps to your <span className="em">first payment.</span></SplitReveal>} /></Reveal>
         <StackCards>
           {STEPS.map((s, i) => (
             <article key={s.t} className={`grid items-center gap-8 rounded-[28px] border border-line p-6 md:grid-cols-2 md:gap-14 md:p-12 ${['bg-white', 'bg-[#c9d6c8]', 'bg-brand-50'][i]}`}>
@@ -167,17 +206,23 @@ export default function Landing() {
       {/* ───────── CTA ───────── */}
       <section className="mx-2 rounded-[clamp(28px,4vw,44px)] bg-brand-900 px-4 py-20 text-center text-white md:mx-3 md:py-32">
         <Reveal>
-          <h2 className="mx-auto max-w-4xl text-[clamp(2.5rem,6.4vw,5.25rem)] leading-[1] tracking-[-0.045em] text-white"><SplitReveal inView stagger={0.08}>Start earning <span className="text-brand-200">today.</span></SplitReveal></h2>
-          <p className="mx-auto mt-6 max-w-md text-lg text-white/65">Sign up in 2 minutes. Get checked. Pick your first job.</p>
+          <h2 className="mx-auto max-w-4xl text-[clamp(2.5rem,6.4vw,5.25rem)] leading-[1] tracking-[-0.045em] text-white"><SplitReveal inView stagger={0.08}>Have an idea or a job? <span className="text-brand-200">Tell us.</span></SplitReveal></h2>
+          <p className="mx-auto mt-6 max-w-md text-lg text-white/65">We reply within 1 working day with a plan and a price.</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Magnetic strength={0.35}><Link to={cta} className="btn bg-white px-8 py-4 text-ink hover:bg-brand-50">Start earning <ArrowRight className="h-4 w-4" /></Link></Magnetic>
-            <Link to="/business" className="btn border border-white/20 px-8 py-4 text-white hover:bg-white/10">I'm a business</Link>
+            <Magnetic strength={0.35}><Link to="/validate#brief" className="btn bg-white px-8 py-4 text-ink hover:bg-brand-50">Start a project <ArrowRight className="h-4 w-4" /></Link></Magnetic>
+            <Link to={cta} className="btn border border-white/20 px-8 py-4 text-white hover:bg-white/10">Or start earning</Link>
           </div>
         </Reveal>
       </section>
     </>
   )
 }
+
+const BUYER_STEPS = [
+  { t: 'Tell us what you need', d: 'What you want to learn or get done, who you want to reach and where.' },
+  { t: 'We find the right people and run it', d: 'Checked people across Ghana, picked for your project. You approve who takes part.' },
+  { t: 'You get proof and results', d: 'Recordings, photos, locations and findings. You only pay for work that’s real.' },
+]
 
 function Audience({ to, tone, tag, title, points, cta, img, alt, delay = 0 }: {
   to: string; tone: string; tag: string; title: string; points: string[]; cta: string; img: string; alt: string; delay?: number
@@ -198,6 +243,8 @@ function Audience({ to, tone, tag, title, points, cta, img, alt, delay = 0 }: {
 }
 
 const QA: [string, string][] = [
+  ['What can Gigotter do for my business or idea?', 'Two things. We test ideas with the right people (focus groups, design thinking sessions, app testing, interviews), and we do work on the ground (customer sign-ups, surveys, shop visits). You get proof and results either way.'],
+  ['How much does it cost?', 'It depends on the size of the project. Tell us what you need and we’ll send a fixed price within 1 working day. You only pay for work that passes our check.'],
   ['Who can join?', 'Students and anyone else in Ghana. Students show a student ID, an ID card and a selfie. Everyone else shows a Ghana Card and a selfie.'],
   ['How do jobs with an application work?', 'Some jobs, like focus groups, need certain people. You answer a few questions, we pick who takes part, and you’re paid after you take part.'],
   ['Why do you need my ID and a selfie?', 'We pay real money for real businesses, so every account must be a real person. Only our team sees your documents.'],

@@ -1,4 +1,4 @@
-// Public pages (/, /business, /gigs, /gigs/<id>, /brief, /rewards, /signup, /privacy, /terms) are rewritten here
+// Public pages (/, /business, /validate, /case-studies[/<slug>], /gigs, /gigs/<id>, /brief, /rewards, /signup, /privacy, /terms) are rewritten here
 // by vercel.json. It serves the normal app page with that page's own title, description, link-preview tags and
 // structured data written into the HTML, so Google, Bing and link previews see them without running JavaScript.
 // Titles and descriptions come from Admin › SEO (table seo_pages), falling back to src/lib/seoDefaults.ts.
@@ -9,6 +9,7 @@ import { SEO_DEFAULTS, SITE, orgJsonLd, seoFor, type SeoPage, type SeoSettings }
 import { COVER, describe, esc, liveGig, type Gig } from './_gig.js'
 
 const PAGES = new Set(SEO_DEFAULTS.map((p) => p.path))
+type CaseRow = { slug: string; title: string; client: string | null; summary: string; cover_url: string | null; created_at: string; updated_at: string }
 
 let shell: string | null = null
 async function appShell(origin: string): Promise<string> {
@@ -64,17 +65,23 @@ export default async function handler(req: any, res: any) {
   try {
     html = await appShell(origin)
     const gigId = path.match(/^\/gigs\/([0-9a-f-]{36})$/i)?.[1] ?? null
-    const [rows, settingsRows, gig] = await Promise.all([
+    const caseSlug = path.match(/^\/case-studies\/([a-z0-9-]{3,80})$/)?.[1] ?? null
+    const [rows, settingsRows, gig, cases] = await Promise.all([
       fromDb<SeoPage>('seo_pages?select=path,title,description,keywords,noindex'),
       fromDb<SeoSettings>('seo_settings?select=*&id=eq.1'),
       gigId ? liveGig(gigId) : Promise.resolve(null),
+      caseSlug ? fromDb<CaseRow>(`case_studies?select=slug,title,client,summary,cover_url,created_at,updated_at&published=eq.true&slug=eq.${caseSlug}`) : Promise.resolve([] as CaseRow[]),
     ])
+    const cs = cases[0] ?? null
     const settings = settingsRows[0] ?? {}
-    const page = gig ? null : seoFor(PAGES.has(path) ? path : '/gigs', rows)
-    const title = gig ? `${gig.title} | ${gig.currency === 'PTS' ? 'Gig' : 'Paid gig'} in Ghana · Gigotter` : page!.title
-    const description = gig ? `${gig.summary ? `${gig.summary} ` : ''}${describe(gig)}`.slice(0, 300) : page!.description
-    const canonical = `${SITE}${gig ? `/gigs/${gig.id}` : path === '/' ? '/' : path}`
-    const image = gig ? `${SITE}${gig.cover_url ? `/g/${gig.id}/image` : COVER[gig.type] || COVER.other}` : `${SITE}/og-default.jpg`
+    const fallback = path.startsWith('/case-studies') ? '/case-studies' : '/gigs'
+    const page = gig || cs ? null : seoFor(PAGES.has(path) ? path : fallback, rows)
+    const title = gig ? `${gig.title} | ${gig.currency === 'PTS' ? 'Gig' : 'Paid gig'} in Ghana · Gigotter`
+      : cs ? `${cs.title} | Gigotter case study` : page!.title
+    const description = gig ? `${gig.summary ? `${gig.summary} ` : ''}${describe(gig)}`.slice(0, 300) : cs ? cs.summary : page!.description
+    const canonical = `${SITE}${gig ? `/gigs/${gig.id}` : cs ? `/case-studies/${cs.slug}` : path === '/' ? '/' : path}`
+    const image = gig ? `${SITE}${gig.cover_url ? `/g/${gig.id}/image` : COVER[gig.type] || COVER.other}`
+      : cs?.cover_url ? (cs.cover_url.startsWith('/') ? `${SITE}${cs.cover_url}` : cs.cover_url) : `${SITE}/og-default.jpg`
 
     html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     html = setMeta(html, 'name', 'description', description)
@@ -86,11 +93,16 @@ export default async function handler(req: any, res: any) {
     html = setMeta(html, 'property', 'og:locale', 'en_GH')
     if (settings.google_verification) html = setMeta(html, 'name', 'google-site-verification', settings.google_verification)
     if (settings.bing_verification) html = setMeta(html, 'name', 'msvalidate.01', settings.bing_verification)
-    if (page?.noindex || (path.startsWith('/gigs/') && !gig)) html = setMeta(html, 'name', 'robots', 'noindex')
+    if (page?.noindex || (path.startsWith('/gigs/') && !gig) || (path.startsWith('/case-studies/') && !cs)) html = setMeta(html, 'name', 'robots', 'noindex')
 
     const ld: object[] = [orgJsonLd(settings)]
     if (path === '/') ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Gigotter', url: SITE })
     if (gig) ld.push(jobJsonLd(gig))
+    if (cs) ld.push({
+      '@context': 'https://schema.org', '@type': 'Article', headline: cs.title, description: cs.summary,
+      datePublished: cs.created_at, dateModified: cs.updated_at, image, url: canonical,
+      author: { '@type': 'Organization', name: 'Gigotter', url: SITE }, publisher: { '@type': 'Organization', name: 'Gigotter', logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png` } },
+    })
     const extra = `    <link rel="canonical" href="${esc(canonical)}" />\n`
       + ld.map((x) => `    <script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>\n`).join('')
     html = html.replace('</head>', `${extra}  </head>`)

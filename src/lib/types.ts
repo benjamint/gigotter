@@ -285,6 +285,16 @@ export const AUDIENCES: Record<Audience, { label: string; short: string }> = {
 }
 
 export interface PayoutItem { name: string; school: string | null; amount: number; currency: string; gig: string; units: number; paid_at: string }
+/** A real project written up for /case-studies (migration 0027). */
+export type CaseKind = 'field_work' | 'validation'
+export const CASE_KINDS: Record<CaseKind, string> = { field_work: 'Field work', validation: 'Idea validation' }
+export interface CaseMetric { label: string; value: string }
+export interface CaseStudy {
+  id: string; slug: string; kind: CaseKind; title: string; client: string | null; summary: string
+  problem: string | null; approach: string | null; results: string | null; metrics: CaseMetric[]
+  quote: string | null; quote_by: string | null; cover_url: string | null
+  client_approved: boolean; published: boolean; sort: number; created_at: string; updated_at: string
+}
 export interface Testimonial { id: string; name: string; school: string | null; quote: string; consent: boolean; published: boolean; created_at: string }
 
 /** Numbers for the admin Insights tab (site_insights() in migration 0017). */

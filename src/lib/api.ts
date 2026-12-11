@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { AccountType, AdminInvite, AdminInviteInfo, Application, Insights, ApplicationStatus, Claim, ClientRequest, KycStatus, Listing, ListingFile, Payment, PointsEntry, QrCode, QrStat, PayoutItem, Profile, Redemption, RewardItem, Submission, SubmissionStatus, Testimonial } from './types'
+import type { AccountType, AdminInvite, AdminInviteInfo, Application, Insights, ApplicationStatus, Claim, ClientRequest, KycStatus, Listing, ListingFile, Payment, PointsEntry, QrCode, QrStat, PayoutItem, Profile, Redemption, RewardItem, Submission, SubmissionStatus, Testimonial, CaseStudy } from './types'
 import { DAILY_POINTS, POINTS, WELCOME_POINTS } from './types'
 import { seedListings } from './seed'
 import { photoRuleOf, schemaOf, subTitle, validateAnswers } from './forms'
@@ -43,6 +43,7 @@ interface DemoDB {
   pointsLedger?: PointsEntry[]
   adminInvites?: (AdminInvite & { token: string })[]
   seoPages?: SeoRow[]
+  caseStudies?: CaseStudy[]
   seoSettings?: SeoSettings
 }
 const KEY_DB = 'gigotter-demo-v2'
@@ -1250,4 +1251,55 @@ export const seo = {
     const { error } = await sb!.from('seo_settings').update({ ...row, updated_at: now() }).eq('id', 1)
     fail(error)
   },
+}
+
+// ═══════════════════════════ case studies (migration 0027) ═══════════════════════════
+const byOrder = (a: CaseStudy, b: CaseStudy) => a.sort - b.sort || b.created_at.localeCompare(a.created_at)
+/** Published case studies (or all of them, for admins). An empty list if the table isn't created yet. */
+export async function listCaseStudies(all = false): Promise<CaseStudy[]> {
+  if (DEMO) return (db().caseStudies ?? []).filter((c) => all || c.published).sort(byOrder)
+  let q = sb!.from('case_studies').select('*').order('sort').order('created_at', { ascending: false })
+  if (!all) q = q.eq('published', true)
+  const { data, error } = await q
+  if (error) return []
+  return (data ?? []) as CaseStudy[]
+}
+export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
+  if (DEMO) return (db().caseStudies ?? []).find((c) => c.slug === slug) ?? null
+  const { data } = await sb!.from('case_studies').select('*').eq('slug', slug).maybeSingle()
+  return (data as CaseStudy) ?? null
+}
+export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
+export async function saveCaseStudy(c: Partial<CaseStudy>): Promise<CaseStudy> {
+  const t = (v?: string | null) => (v && v.trim() ? v.trim() : null)
+  const row = {
+    slug: slugify(c.slug || c.title || ''), kind: c.kind ?? 'field_work', title: (c.title ?? '').trim(), client: t(c.client),
+    summary: (c.summary ?? '').trim(), problem: t(c.problem), approach: t(c.approach), results: t(c.results),
+    metrics: (c.metrics ?? []).map((m) => ({ label: m.label.trim(), value: m.value.trim() })).filter((m) => m.label && m.value).slice(0, 6),
+    quote: t(c.quote), quote_by: t(c.quote_by), cover_url: t(c.cover_url),
+    client_approved: !!c.client_approved, published: !!c.published && !!c.client_approved, sort: c.sort ?? 0, updated_at: now(),
+  }
+  if (row.slug.length < 3) throw new Error('Add a title (it is used for the web address)')
+  if (row.title.length < 5) throw new Error('The title is too short')
+  if (row.summary.length < 20) throw new Error('Write a one or two sentence summary (at least 20 characters)')
+  if (c.published && !c.client_approved) throw new Error('Tick “The client agreed to this being shown” before publishing')
+  if (DEMO) {
+    const d = db(); d.caseStudies ??= []
+    if (d.caseStudies.some((x) => x.slug === row.slug && x.id !== c.id)) throw new Error('Another case study already uses that web address')
+    const ex = c.id ? d.caseStudies.find((x) => x.id === c.id) : undefined
+    const out = ex ? Object.assign(ex, row) : { ...row, id: uid(), created_at: now() } as CaseStudy
+    if (!ex) d.caseStudies.push(out)
+    save(); return out
+  }
+  const { data, error } = c.id
+    ? await sb!.from('case_studies').update(row).eq('id', c.id).select().single()
+    : await sb!.from('case_studies').insert(row).select().single()
+  if (error && /duplicate|unique/i.test(error.message)) throw new Error('Another case study already uses that web address')
+  fail(error)
+  return data as CaseStudy
+}
+export async function deleteCaseStudy(id: string) {
+  if (DEMO) { const d = db(); d.caseStudies = (d.caseStudies ?? []).filter((x) => x.id !== id); return save() }
+  const { error } = await sb!.from('case_studies').delete().eq('id', id)
+  fail(error)
 }

@@ -1,9 +1,9 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { ScrollProgress } from './motion'
-import { BadgeCheck, ChevronDown, Gift, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from 'lucide-react'
+import { BadgeCheck, Briefcase, ChevronDown, Gift, LayoutDashboard, Lightbulb, LogOut, Menu, Search, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { DEMO, auth, resetDemo, seo } from '../lib/api'
+import { DEMO, auth, listCaseStudies, resetDemo, seo } from '../lib/api'
 import { headForPath, setSeoRows } from '../lib/head'
 import { useSession } from '../lib/session'
 import DailyPoint from './DailyPoint'
@@ -57,11 +57,20 @@ export default function Layout() {
   })
   useEffect(() => setScrolled(window.scrollY > 8), [])
   const hide = hidden && !open
-  // the main website menu is the same for everyone; account pages live in the avatar menu
-  const links = [
-    { to: '/gigs', label: 'Find work' },
-    { to: '/rewards', label: 'Rewards', gift: true },
-    { to: '/business', label: 'For businesses' },
+  // the main website menu is the same for everyone; account pages live in the avatar menu.
+  // Case studies only appears once one is published.
+  const [hasCases, setHasCases] = useState(false)
+  useEffect(() => { listCaseStudies().then((r) => setHasCases(r.length > 0)).catch(() => {}) }, [])
+  const groups: NavGroup[] = [
+    { label: 'Solutions', mobile: 'For founders & businesses', items: [
+      { to: '/validate', label: 'Idea validation', desc: 'Test your idea with the right people before you build', icon: Lightbulb },
+      { to: '/business', label: 'Field work', desc: 'Customer sign-ups, surveys and store checks across Ghana', icon: Briefcase },
+    ] },
+    ...(hasCases ? [{ to: '/case-studies', label: 'Case studies' }] : []),
+    { label: 'Earn', mobile: 'Earn with Gigotter', items: [
+      { to: '/gigs', label: 'Find work', desc: 'Paid small jobs, paid to MoMo', icon: Search },
+      { to: '/rewards', label: 'Rewards', desc: 'Swap points for airtime and data', icon: Gift, gift: true },
+    ] },
   ]
   const isAdmin = profile?.role === 'admin'
   const account = [
@@ -86,12 +95,14 @@ export default function Layout() {
         <div className="container-x">
         <div className={`flex h-16 items-center justify-between rounded-full border pl-4 pr-2.5 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-500 ${scrolled || open ? 'border-line bg-white/85 shadow-[0_10px_30px_-20px_rgba(16,41,31,.35)]' : 'border-ink/[.07] bg-white/70'}`}>
           <Logo />
-          <nav className="hidden items-center gap-1 md:flex">
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} className={({ isActive }) => `relative isolate rounded-full px-4 py-2 text-sm transition ${isActive ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink'}`}>
-                {({ isActive }) => (<>{isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-brand-50" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}<span className="inline-flex items-center gap-1.5">{'gift' in l && <GiftBadge />}{l.label}</span></>)}
-              </NavLink>
-            ))}
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+            {groups.map((g) => ('items' in g
+              ? <NavMenu key={g.label} group={g} />
+              : (
+                <NavLink key={g.to} to={g.to} className={({ isActive }) => `relative isolate rounded-full px-4 py-2 text-sm transition ${isActive ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink'}`}>
+                  {({ isActive }) => (<>{isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-brand-50" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}{g.label}</>)}
+                </NavLink>
+              )))}
           </nav>
           <div className="hidden items-center gap-3 md:flex">
             {user ? (
@@ -102,7 +113,7 @@ export default function Layout() {
             ) : (
               <>
                 <Link to="/login" className="btn-ghost btn-sm">Log in</Link>
-                <Link to="/signup" className="btn-primary btn-sm">Get started</Link>
+                <Link to="/business#brief" className="btn-primary btn-sm">Start a project</Link>
               </>
             )}
           </div>
@@ -113,16 +124,21 @@ export default function Layout() {
           {open && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="container-x overflow-hidden md:hidden">
               <div className="mt-2 flex flex-col rounded-3xl border border-line bg-white px-5 py-3 shadow-[0_20px_40px_-28px_rgba(16,41,31,.4)]">
-                {links.map((l, i) => (
-                  <motion.div key={l.to} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
-                    <NavLink to={l.to} className="flex items-center gap-2.5 border-b border-line py-4 text-lg font-medium">{'gift' in l && <GiftBadge size="lg" />}{l.label}</NavLink>
+                {groups.map((g, i) => (
+                  <motion.div key={g.label} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
+                    {'items' in g ? (
+                      <div className="border-b border-line py-3">
+                        <div className="pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-ink-muted">{g.mobile}</div>
+                        {g.items.map((it) => <NavLink key={it.to} to={it.to} className="flex items-center gap-2.5 py-2.5 text-lg font-medium">{it.gift ? <GiftBadge size="lg" /> : <it.icon className="h-5 w-5 text-ink-muted" />}{it.label}</NavLink>)}
+                      </div>
+                    ) : <NavLink to={g.to} className="flex items-center gap-2.5 border-b border-line py-4 text-lg font-medium">{g.label}</NavLink>}
                   </motion.div>
                 ))}
                 {user && <div className="pt-4 text-xs font-medium uppercase tracking-wider text-ink-muted">Your account</div>}
                 {user && account.map((l) => <NavLink key={l.to} to={l.to} className="flex items-center gap-3 border-b border-line py-4 text-lg font-medium"><l.icon className="h-5 w-5 text-ink-muted" />{l.label}</NavLink>)}
                 {user
                   ? <button onClick={out} className="btn-ghost mt-4" aria-label="Log out">Log out</button>
-                  : <div className="mt-4 grid grid-cols-2 gap-2"><Link to="/login" className="btn-ghost">Log in</Link><Link to="/signup" className="btn-primary">Get started</Link></div>}
+                  : <div className="mt-4 grid grid-cols-2 gap-2"><Link to="/login" className="btn-ghost">Log in</Link><Link to="/business#brief" className="btn-primary">Start a project</Link></div>}
               </div>
             </motion.div>
           )}
@@ -133,22 +149,24 @@ export default function Layout() {
         <div className="container-x grid gap-10 py-16 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
             <Logo />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-muted">Paid small jobs for students and anyone in Ghana. Paid to mobile money.</p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-muted">Real people across Ghana to test your ideas and get work done on the ground.</p>
           </div>
           <div className="text-sm">
-            <div className="mb-4 text-ink-muted">Students</div>
+            <div className="mb-4 text-ink-muted">Solutions</div>
             <div className="space-y-3">
-              <Link to="/gigs" className="link-u block w-fit">Find work</Link>
-              <Link to="/signup" className="link-u block w-fit">Get verified</Link>
-              <Link to="/me" className="link-u block w-fit">Dashboard</Link>
+              <Link to="/validate" className="link-u block w-fit">Idea validation</Link>
+              <Link to="/business" className="link-u block w-fit">Field work</Link>
+              {hasCases && <Link to="/case-studies" className="link-u block w-fit">Case studies</Link>}
+              <Link to="/business#pricing" className="link-u block w-fit">Pricing</Link>
+              <Link to="/business#brief" className="link-u block w-fit">Start a project</Link>
             </div>
           </div>
           <div className="text-sm">
-            <div className="mb-4 text-ink-muted">Businesses</div>
+            <div className="mb-4 text-ink-muted">Earn</div>
             <div className="space-y-3">
-              <Link to="/business" className="link-u block w-fit">What we do</Link>
-              <Link to="/business#pricing" className="link-u block w-fit">Pricing</Link>
-              <Link to="/brief" className="link-u block w-fit">Post a brief</Link>
+              <Link to="/gigs" className="link-u block w-fit">Find work</Link>
+              <Link to="/signup" className="link-u block w-fit">Get verified</Link>
+              <Link to="/rewards" className="link-u block w-fit">Rewards</Link>
             </div>
           </div>
         </div>
@@ -191,6 +209,54 @@ function AccountMenu({ initials, name, email, items, onLogout }: {
             ))}
             <div className="my-1 h-px bg-line" />
             <button role="menuitem" onClick={onLogout} aria-label="Log out" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-ink-soft hover:bg-paper hover:text-ink"><LogOut className="h-4 w-4" />Log out</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+type NavItem = { to: string; label: string; desc: string; icon: ComponentType<{ className?: string }>; gift?: boolean }
+type NavGroup = { label: string; mobile: string; items: NavItem[] } | { to: string; label: string }
+
+/** A top-menu item that opens a small panel of links (click, hover or keyboard; Escape closes). */
+function NavMenu({ group }: { group: { label: string; items: NavItem[] } }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const loc = useLocation()
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const active = group.items.some((it) => loc.pathname === it.to || loc.pathname.startsWith(`${it.to}/`))
+  useEffect(() => setOpen(false), [loc.pathname])
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent) { if (e.key === 'Escape') { setOpen(false); ref.current?.querySelector('button')?.focus() } return }
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', close)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close) }
+  }, [open])
+  const enter = () => { clearTimeout(timer.current); setOpen(true) }
+  const leave = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 150) }
+  return (
+    <div ref={ref} className="relative" onMouseEnter={enter} onMouseLeave={leave}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true"
+        className={`relative isolate inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm transition ${active ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink'}`}>
+        {active && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-brand-50" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+        {group.label}<ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.18 }}
+            className="absolute left-1/2 top-full z-50 w-[320px] -translate-x-1/2 pt-2">
+            <div className="rounded-2xl border border-line bg-white p-2 shadow-[0_20px_40px_-24px_rgba(16,41,31,.4)]">
+              {group.items.map((it) => (
+                <Link key={it.to} to={it.to} className="flex items-start gap-3 rounded-xl p-3 transition hover:bg-paper focus-visible:bg-paper">
+                  {it.gift ? <GiftBadge size="lg" /> : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"><it.icon className="h-4 w-4" /></span>}
+                  <span className="min-w-0"><span className="block text-sm font-medium text-ink">{it.label}</span><span className="mt-0.5 block text-xs leading-snug text-ink-muted">{it.desc}</span></span>
+                </Link>
+              ))}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

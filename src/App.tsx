@@ -7,6 +7,8 @@ import AuthPage from './pages/Auth'
 import ResetPassword from './pages/ResetPassword'
 import Brief from './pages/Brief'
 import Business from './pages/Business'
+import Validate from './pages/Validate'
+import CaseStudies, { CaseStudyPage } from './pages/CaseStudies'
 import GigDetail from './pages/GigDetail'
 import Gigs from './pages/Gigs'
 import Landing from './pages/Landing'
@@ -45,6 +47,9 @@ export default function App() {
           <Route path="me/gig/:claimId" element={<Page><MyGig /></Page>} />
           <Route path="brief" element={<Page><Brief /></Page>} />
           <Route path="business" element={<Page><Business /></Page>} />
+          <Route path="validate" element={<Page><Validate /></Page>} />
+          <Route path="case-studies" element={<Page><CaseStudies /></Page>} />
+          <Route path="case-studies/:slug" element={<Page><CaseStudyPage /></Page>} />
           <Route path="admin" element={<Page><Admin /></Page>} />
           <Route path="admin-invite" element={<Page><AdminInvite /></Page>} />
           <Route path="admin/gigs/:id" element={<Page><GigResponses /></Page>} />

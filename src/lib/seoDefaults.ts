@@ -88,7 +88,7 @@ export function orgJsonLd(s: SeoSettings) {
     name: 'Gigotter',
     url: SITE,
     logo: `${SITE}/icon-512.png`,
-    description: 'Gigotter connects businesses in Ghana with verified field agents for customer sign-ups, surveys, store visits, interviews and focus groups.',
+    description: 'Gigotter helps founders and businesses in Ghana validate ideas with the right people (focus groups, design thinking workshops, app testing, interviews) and get field work done (customer sign-ups, surveys, store visits) by verified people.',
     areaServed: { '@type': 'Country', name: 'Ghana' },
     address: { '@type': 'PostalAddress', addressCountry: 'GH', addressLocality: x.city || 'Accra', addressRegion: x.region || undefined, streetAddress: x.street || undefined },
     contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: x.email || undefined, telephone: x.phone || undefined, areaServed: 'GH', availableLanguage: ['English'] },

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, IdCard, ScanSearch, UserCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import GigCard from '../components/GigCard'
 import { Reveal, SectionHead } from '../components/ui'
@@ -30,11 +30,11 @@ export default function Landing() {
         <div className="grid items-center gap-12 md:grid-cols-[1.05fr_.95fr] md:gap-16">
           <div className="min-w-0">
             <h1 className="text-[clamp(2.6rem,6.4vw,5.25rem)] font-semibold leading-[.98] tracking-[-0.045em]">
-              <SplitReveal delay={0.1}>Real people across Ghana. <span className="em">Ready to help.</span></SplitReveal>
+              <SplitReveal delay={0.1}>The people behind your research <span className="em">and field work.</span></SplitReveal>
             </h1>
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.7, ease: EASE }}
               className="mt-6 max-w-[32rem] text-lg leading-relaxed text-ink-muted md:text-xl">
-              Test your idea or get work done on the ground. Or join and get paid.
+              Real, ID-checked people across Ghana. Matched to your project.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.7, ease: EASE }} className="mt-9 flex flex-wrap gap-3">
               <Link to="/business#brief" className="btn-primary px-7 py-3.5">Start a project <ArrowRight className="h-4 w-4" /></Link>
@@ -66,8 +66,46 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ───────── PEOPLE ───────── */}
+      <section className="container-x pb-24 md:pb-32">
+        <Reveal><SectionHead eyebrow="Our people" title={<SplitReveal inView>Reach people <span className="em">like these.</span></SplitReveal>} /></Reveal>
+        <Reveal delay={0.06} className="mt-8 flex flex-wrap gap-2">
+          {PEOPLE.map((p) => <span key={p} className="rounded-full border border-line bg-white px-4 py-2 text-[15px]">{p}</span>)}
+          <Link to="/community" className="rounded-full bg-brand-900 px-4 py-2 text-[15px] text-white">See our community →</Link>
+        </Reveal>
+      </section>
+
+      {/* ───────── HOW IT WORKS + QUALITY ───────── */}
+      <section className="mx-2 rounded-[clamp(28px,4vw,44px)] bg-brand-900 py-20 text-white md:mx-3 md:py-28">
+        <div className="container-x">
+          <Reveal>
+            <div className="eyebrow !text-white/60 before:!bg-brand-200">How it works</div>
+            <h2 className="mt-4 max-w-3xl text-[clamp(2.1rem,4.8vw,3.6rem)] leading-[1.04] tracking-[-0.035em] text-white">We find your people. <span className="text-brand-200">You get answers.</span></h2>
+          </Reveal>
+          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {HOW.map(([t, d], i) => (
+              <Reveal key={t} delay={i * 0.06} className="h-full">
+                <div className="flex h-full min-h-[170px] flex-col rounded-[22px] border border-white/15 p-6">
+                  <span className="text-xs tracking-[0.08em] text-white/50">STEP {i + 1}</span>
+                  <h3 className="mt-auto pt-8 text-xl tracking-[-0.02em] text-white">{t}</h3>
+                  <p className="mt-1.5 text-[15px] text-white/60">{d}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <div className="mt-12 grid gap-6 border-t border-white/15 pt-10 md:grid-cols-3">
+            {QUALITY.map(([I, t, d]: any) => (
+              <Reveal key={t} className="flex gap-4">
+                <I className="mt-0.5 h-5 w-5 shrink-0 text-brand-200" strokeWidth={1.6} />
+                <div><b className="block font-semibold text-white">{t}</b><span className="text-[15px] text-white/60">{d}</span></div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ───────── OPEN GIGS ───────── */}
-      <section id="gigs" className="scroll-mt-24 bg-sand py-20 md:py-24">
+      <section id="gigs" className="mt-24 scroll-mt-24 bg-sand py-20 md:mt-32 md:py-24">
         <div className="container-x">
           <Reveal className="flex flex-wrap items-end justify-between gap-6">
             <SectionHead eyebrow="Open now" title={<SplitReveal inView>Gigs you can <span className="em">join today.</span></SplitReveal>} />
@@ -155,6 +193,21 @@ function Side({ tone, tag, title, img, alt, points, links, cta, delay = 0 }: {
     </Reveal>
   )
 }
+
+const PEOPLE = ['Students', 'Professionals', 'Traders', 'Shop owners', 'Health workers', 'Parents', 'Farmers', 'App users']
+
+const HOW: [string, string][] = [
+  ['Brief us', 'Who you need and what to learn.'],
+  ['We match people', 'You approve who takes part.'],
+  ['We check everyone', 'ID, selfie, one account each.'],
+  ['Run and pay', 'We run it and pay the people.'],
+]
+
+const QUALITY = [
+  [IdCard, 'ID-checked', 'Every person shows an ID and a selfie.'],
+  [UserCheck, 'The right fit', 'Matched by age, place, job or your own questions.'],
+  [ScanSearch, 'Checked work', 'We review every piece before you pay.'],
+]
 
 const QA: [string, string][] = [
   ['What does Gigotter do?', 'We connect you with real, ID-checked people across Ghana. Use them to test an idea, run research or get work done on the ground.'],

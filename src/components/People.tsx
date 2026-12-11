@@ -3,7 +3,7 @@ import { ArrowRight, Check, UserRound, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
-import { PERSONAS, personaImg, type Persona } from '../lib/personas'
+import { PERSONAS, personaImg, personaPlain, type Persona } from '../lib/personas'
 
 /** Portrait that tries /images/people/<slug>.jpg, then the persona's fallback photo, then a clean placeholder. */
 function Portrait({ p, className = '' }: { p: Persona; className?: string }) {
@@ -11,7 +11,7 @@ function Portrait({ p, className = '' }: { p: Persona; className?: string }) {
   const [i, setI] = useState(0)
   const src = sources[i]
   return (
-    <div className={`${/\babsolute\b/.test(className) ? '' : 'relative'} overflow-hidden bg-[#dfe7df] ${className}`}>
+    <div className={`${/\babsolute\b/.test(className) ? '' : 'relative'} overflow-hidden ${className}`} style={{ backgroundColor: p.tone }}>
       {src ? (
         <img src={src} alt={p.role} loading="lazy" onError={() => setI((n) => n + 1)} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
@@ -42,6 +42,7 @@ export default function People({ mode = 'business', items = PERSONAS }: { mode?:
               <button key={`${p.slug}-${k}`} type="button" onClick={() => setOpen(p)} aria-hidden={k >= row.length ? true : undefined} tabIndex={k >= row.length ? -1 : 0}
                 className="group relative h-[260px] w-[200px] shrink-0 overflow-hidden rounded-[22px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 md:h-[300px] md:w-[230px]">
                 <Portrait p={p} className="absolute inset-0 transition-transform duration-700 group-hover:scale-105" />
+                <Plain p={p} />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-4 pt-14 text-white">
                   <b className="block font-display text-[17px] font-semibold leading-tight tracking-[-0.01em]">{p.role}</b>
                   <span className="mt-0.5 block text-[13px] text-white/75">{p.line}</span>
@@ -54,6 +55,14 @@ export default function People({ mode = 'business', items = PERSONAS }: { mode?:
       {createPortal(<AnimatePresence>{open && <Profile p={open} mode={mode} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
     </>
   )
+}
+
+/** Plain-background version on top; fades away on hover or keyboard focus to show the real scene. Hidden if the file isn't there. */
+function Plain({ p }: { p: Persona }) {
+  const [ok, setOk] = useState(true)
+  if (!ok) return null
+  return <img src={personaPlain(p)} alt="" loading="lazy" onError={() => setOk(false)}
+    className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 group-hover:opacity-0 group-focus-visible:opacity-0" />
 }
 
 function Profile({ p, mode, onClose }: { p: Persona; mode: 'business' | 'earn'; onClose: () => void }) {

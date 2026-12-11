@@ -1,6 +1,7 @@
 /**
  * People you can reach through Gigotter. Shown in the rolling carousel (src/components/People.tsx).
- * Photos: drop a JPG at /images/people/<slug>.jpg (portrait, about 900x1200). Until then the card
+ * Photos: /images/people/<slug>-plain.jpg (plain background in `tone`) and /images/people/<slug>.jpg (same shot,
+ * real background, shown on hover and in the profile). Portrait, about 900x1200. Until then the card
  * shows `fallback` if set, or a clean placeholder.
  * No counts or made-up stats here: these are kinds of people, not panel sizes.
  */
@@ -18,6 +19,8 @@ export interface Persona {
   /** gigs a member like this might do */
   earn: string[]
   fallback?: string
+  /** plain background colour of the card and of the -plain photo */
+  tone: string
 }
 
 const ri = { label: 'Interviews', to: '/research/user-interviews' }
@@ -31,54 +34,56 @@ const fg = { label: 'Focus groups', to: '/validate' }
 const fw = { label: 'Field work', to: '/business' }
 
 export const PERSONAS: Persona[] = [
-  { slug: 'student', role: 'University student', line: 'Young, online, on a budget.', fallback: '/images/hero.jpg',
+  { slug: 'student', tone: '#C9D6C8', role: 'University student', line: 'Young, online, on a budget.', fallback: '/images/hero.jpg',
     askAbout: ['Apps they use every day', 'Spending, data and airtime', 'Campus life and study'], goodFor: [fg, ut, sv],
     screen: ['School', 'Course', 'Year', 'Region'], earn: ['Focus groups', 'App tests', 'Campus sign-ups'] },
-  { slug: 'trader', role: 'Market trader', line: 'Knows prices and customers.', fallback: '/images/gig-research.jpg',
+  { slug: 'trader', tone: '#EFDCC6', role: 'Market trader', line: 'Knows prices and customers.', fallback: '/images/gig-research.jpg',
     askAbout: ['Prices and stock', 'How customers pay', 'Supplier problems'], goodFor: [ri, dr, pr],
     screen: ['Market', 'Goods sold', 'Business size'], earn: ['Interviews', 'Price surveys'] },
-  { slug: 'shop-owner', role: 'Shop owner', line: 'Runs a small business daily.', fallback: '/images/gig-onboarding.jpg',
+  { slug: 'shop-owner', tone: '#D6E4D9', role: 'Shop owner', line: 'Runs a small business daily.', fallback: '/images/gig-onboarding.jpg',
     askAbout: ['Tools they pay for', 'MoMo and card payments', 'Getting new customers'], goodFor: [ri, ct, fw],
     screen: ['Type of shop', 'Area', 'Staff size'], earn: ['Interviews', 'Product trials'] },
-  { slug: 'nurse', role: 'Nurse', line: 'Front line of health care.',
+  { slug: 'nurse', tone: '#B7CDBE', role: 'Nurse', line: 'Front line of health care.',
     askAbout: ['Hospital and clinic tools', 'Patient needs', 'Health products'], goodFor: [ri, ut, sv],
     screen: ['Hospital or clinic', 'Years working', 'Region'], earn: ['Interviews', 'Surveys'] },
-  { slug: 'pharmacist', role: 'Pharmacist', line: 'Sees what people buy and why.',
+  { slug: 'pharmacist', tone: '#C9D6C8', role: 'Pharmacist', line: 'Sees what people buy and why.',
     askAbout: ['Medicine prices', 'What customers ask for', 'Stock and suppliers'], goodFor: [ri, pr, fw],
     screen: ['Pharmacy type', 'Area'], earn: ['Interviews', 'Price checks'] },
-  { slug: 'parent', role: 'Parent', line: 'Buys for the whole family.',
+  { slug: 'parent', tone: '#EFDCC6', role: 'Parent', line: 'Buys for the whole family.',
     askAbout: ['School fees and spending', 'Food and household brands', 'Kids and screens'], goodFor: [fg, sv, ad],
     screen: ['Number of children', 'Children’s ages', 'Income range'], earn: ['Focus groups', 'Surveys'] },
-  { slug: 'farmer', role: 'Farmer', line: 'Grows what Ghana eats.',
+  { slug: 'farmer', tone: '#D6E4D9', role: 'Farmer', line: 'Grows what Ghana eats.',
     askAbout: ['Inputs and seeds', 'Weather and harvest', 'Selling to buyers'], goodFor: [ri, dr, sv],
     screen: ['Crop', 'Farm size', 'Region'], earn: ['Interviews', 'Field surveys'] },
-  { slug: 'professional', role: 'Young professional', line: 'Office job, busy schedule.', fallback: '/images/business.jpg',
+  { slug: 'professional', tone: '#B7CDBE', role: 'Young professional', line: 'Office job, busy schedule.', fallback: '/images/business.jpg',
     askAbout: ['Banking and saving', 'Work tools', 'Lunch, rides and delivery'], goodFor: [ut, ct, pr],
     screen: ['Industry', 'Job title', 'Income range'], earn: ['App tests', 'Interviews'] },
-  { slug: 'developer', role: 'Software developer', line: 'Builds and tests tech.',
+  { slug: 'developer', tone: '#C9D6C8', role: 'Software developer', line: 'Builds and tests tech.',
     askAbout: ['Developer tools', 'APIs and payments', 'Hiring and learning'], goodFor: [ri, ut, ct],
     screen: ['Languages', 'Years of experience', 'Company size'], earn: ['Interviews', 'Product tests'] },
-  { slug: 'teacher', role: 'Teacher', line: 'Shapes how kids learn.',
+  { slug: 'teacher', tone: '#EFDCC6', role: 'Teacher', line: 'Shapes how kids learn.',
     askAbout: ['Classroom tools', 'Learning apps', 'School supplies'], goodFor: [ri, ut, sv],
     screen: ['School level', 'Subject', 'Public or private'], earn: ['Interviews', 'Surveys'] },
-  { slug: 'driver', role: 'Ride-hailing driver', line: 'On the road all day.',
+  { slug: 'driver', tone: '#D6E4D9', role: 'Ride-hailing driver', line: 'On the road all day.',
     askAbout: ['Driver apps', 'Fuel and costs', 'Payments and payouts'], goodFor: [ri, ut, pr],
     screen: ['Apps used', 'City', 'Hours per week'], earn: ['Interviews', 'App tests'] },
-  { slug: 'momo-agent', role: 'Mobile money agent', line: 'Cash in, cash out, all day.',
+  { slug: 'momo-agent', tone: '#B7CDBE', role: 'Mobile money agent', line: 'Cash in, cash out, all day.',
     askAbout: ['MoMo fees', 'Fraud and trust', 'What customers need'], goodFor: [ri, dr, fw],
     screen: ['Network', 'Area', 'Years as agent'], earn: ['Interviews', 'Field visits'] },
-  { slug: 'creator', role: 'Content creator', line: 'Lives on social media.', fallback: '/images/gig-content.jpg',
+  { slug: 'creator', tone: '#C9D6C8', role: 'Content creator', line: 'Lives on social media.', fallback: '/images/gig-content.jpg',
     askAbout: ['What gets attention', 'Brand deals', 'Apps and trends'], goodFor: [ad, fg, ct],
     screen: ['Platform', 'Niche', 'Audience size'], earn: ['Ad tests', 'Content gigs'] },
-  { slug: 'app-user', role: 'Everyday app user', line: 'MoMo, music, rides, shopping.', fallback: '/images/gig-survey.jpg',
+  { slug: 'app-user', tone: '#EFDCC6', role: 'Everyday app user', line: 'MoMo, music, rides, shopping.', fallback: '/images/gig-survey.jpg',
     askAbout: ['Why they pick one app', 'Sign-up and payment', 'What makes them quit'], goodFor: [ut, sv, pr],
     screen: ['Apps used', 'Phone type', 'Data use'], earn: ['App tests', 'Surveys'] },
-  { slug: 'small-business', role: 'Small business owner', line: 'Wears every hat.',
+  { slug: 'small-business', tone: '#D6E4D9', role: 'Small business owner', line: 'Wears every hat.',
     askAbout: ['Accounting and payments', 'Loans and cash flow', 'Marketing'], goodFor: [ri, ct, pr],
     screen: ['Industry', 'Revenue range', 'Staff size'], earn: ['Interviews', 'Product trials'] },
-  { slug: 'banker', role: 'Banker', line: 'Knows money and risk.',
+  { slug: 'banker', tone: '#B7CDBE', role: 'Banker', line: 'Knows money and risk.',
     askAbout: ['Banking products', 'Customer needs', 'Fintech'], goodFor: [ri, ct, sv],
     screen: ['Bank type', 'Role', 'Years working'], earn: ['Interviews', 'Surveys'] },
 ]
 
 export const personaImg = (p: Persona) => `/images/people/${p.slug}.jpg`
+/** Same person on a plain background in `tone`; shown on the card until hover. */
+export const personaPlain = (p: Persona) => `/images/people/${p.slug}-plain.jpg`

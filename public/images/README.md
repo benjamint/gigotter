@@ -24,7 +24,7 @@ Free sources with African subjects: Unsplash, Pexels, Nappy (nappy.co). Admins c
 
 Drop a JPG at the path and it replaces the placeholder automatically. No code change needed.
 
-**People carousel** (portrait, about 900×1200): `people/<name>.jpg` for each of:
+**People carousel** (portrait, about 900×1200). Two files per person: `people/<name>-plain.jpg` (plain colour background, shown on the card) and `people/<name>.jpg` (same shot, real background, shown on hover and in the profile). Names:
 student, trader, shop-owner, nurse, pharmacist, parent, farmer, professional, developer,
 teacher, driver, momo-agent, creator, app-user, small-business, banker
 

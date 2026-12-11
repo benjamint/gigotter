@@ -6,12 +6,21 @@ import BriefForm, { type BriefPreset } from '../components/BriefForm'
 import { Magnetic, SplitReveal } from '../components/motion'
 import { Empty, Reveal, SectionHead } from '../components/ui'
 import { HeroOlive, ZoomPhoto } from '../components/v2'
-import { GIG_COVERS } from '../lib/images'
+import { GIG_COVERS, IMG } from '../lib/images'
+import Img from '../components/Img'
+import People from '../components/People'
+import { PERSONAS } from '../lib/personas'
 import { METHODS, METHOD_GROUPS, methodBySlug, type Method, type MethodGroup } from '../lib/methods'
 import { scrollToEl } from '../lib/scroll'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const PHOTO: Record<MethodGroup, string> = { customer: GIG_COVERS.focus_group, market: GIG_COVERS.research }
+/** Placeholder photos until /images/methods/<slug>.jpg exists. */
+const FALLBACK: Record<string, string> = {
+  'user-interviews': IMG.step2, 'usability-testing': GIG_COVERS.survey, 'concept-prototype-testing': IMG.business,
+  'discovery-research': GIG_COVERS.research, surveys: GIG_COVERS.onboarding, 'creative-concept-testing': GIG_COVERS.content, 'pricing-conjoint': IMG.step3,
+}
+const methodImg = (m: Method) => [`/images/methods/${m.slug}.jpg`, FALLBACK[m.slug] ?? PHOTO[m.group]]
 
 const STEPS = [
   { t: 'Brief us', d: 'What to learn, and from whom.' },
@@ -19,6 +28,18 @@ const STEPS = [
   { t: 'Everyone is checked', d: 'ID and selfie. One account each.' },
   { t: 'We run it and report', d: 'You get the results.' },
 ]
+
+/** Rolling people row; on a method page, people often picked for that method come first. */
+function PeopleSection({ slug }: { slug?: string }) {
+  const fit = slug ? PERSONAS.filter((p) => p.goodFor.some((g) => g.to.endsWith('/' + slug))) : []
+  const items = fit.length >= 4 ? [...fit, ...PERSONAS.filter((p) => !fit.includes(p))] : PERSONAS
+  return (
+    <section className="pb-24 md:pb-32">
+      <Reveal className="container-x"><SectionHead eyebrow="Our people" title={<SplitReveal inView>Who do you want <span className="em">to hear from?</span></SplitReveal>} body="Tap a person to see what you could ask them." /></Reveal>
+      <div className="mt-10"><People items={items} /></div>
+    </section>
+  )
+}
 
 /** Cards linking to each method, grouped. */
 function MethodCards({ exclude }: { exclude?: string }) {
@@ -36,10 +57,13 @@ function MethodCards({ exclude }: { exclude?: string }) {
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {list.map((m, i) => (
                 <Reveal key={m.slug} delay={(i % 4) * 0.05} className="h-full">
-                  <Link to={`/research/${m.slug}`} className="group flex h-full flex-col rounded-[22px] border border-line bg-white p-6 transition duration-500 hover:-translate-y-1 hover:border-brand-700">
-                    <h4 className="text-lg font-semibold tracking-[-0.02em]">{m.name}</h4>
-                    <p className="mt-2 flex-1 text-[15px] leading-relaxed text-ink-muted">{m.card}</p>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium">Learn more <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
+                  <Link to={`/research/${m.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-white transition duration-500 hover:-translate-y-1 hover:border-brand-700">
+                    <Img src={methodImg(m)} alt="" className="aspect-[4/3] w-full" />
+                    <div className="flex flex-1 flex-col p-5">
+                      <h4 className="text-lg font-semibold tracking-[-0.02em]">{m.name}</h4>
+                      <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-ink-muted">{m.card}</p>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium">Learn more <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
+                    </div>
                   </Link>
                 </Reveal>
               ))}
@@ -138,6 +162,7 @@ export default function Research() {
         <div className="mt-12"><MethodCards /></div>
         <p className="mt-10 text-[15px] text-ink-muted">Testing a brand-new idea? See <Link to="/validate" className="link-u font-medium text-ink">idea validation</Link>. Need work done on the ground? See <Link to="/business" className="link-u font-medium text-ink">field work</Link>.</p>
       </section>
+      <PeopleSection />
       <Steps />
       <Brief tag="Research" title={<>What do you want to <span className="em">learn?</span></>} placeholder="e.g. Interview 10 small shop owners in Kumasi about how they restock" preset={b.preset} formRef={b.form} />
     </>
@@ -175,7 +200,7 @@ function MethodPage({ m, b }: { m: Method; b: ReturnType<typeof useBriefScroll> 
           </div>
           <div className="min-w-0">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 1.1, ease: EASE }}>
-              <ZoomPhoto src={PHOTO[m.group]} alt="" eager className="aspect-[4/4.2] w-full" />
+              <Img src={methodImg(m)} alt="" className="aspect-[4/4.2] w-full rounded-[28px]" />
             </motion.div>
           </div>
         </div>
@@ -208,6 +233,7 @@ function MethodPage({ m, b }: { m: Method; b: ReturnType<typeof useBriefScroll> 
         ))}
       </section>
 
+      <PeopleSection slug={m.slug} />
       <Steps />
 
       <Brief tag={m.name} title={<>Plan your <span className="em">{m.name.toLowerCase()}.</span></>} placeholder={`e.g. ${m.name} with 8 young professionals in Accra who use mobile banking`} preset={b.preset} formRef={b.form} />

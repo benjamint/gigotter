@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, BadgeCheck, Ban, Briefcase, Camera, Clock, GraduationCap, HeartHandshake, IdCard, ShieldCheck, Smartphone, Sprout, Store, Stethoscope, UserRound, Wallet } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Ban, Camera, Clock, GraduationCap, IdCard, ShieldCheck, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import FAQ from '../components/Faq'
 import GigCard from '../components/GigCard'
@@ -8,21 +8,19 @@ import { Reveal, SectionHead } from '../components/ui'
 import { HeroOlive, ZoomPhoto } from '../components/v2'
 import { listListings } from '../lib/api'
 import { isOpen } from '../lib/format'
-import { IMG } from '../lib/images'
+import { GIG_COVERS, IMG } from '../lib/images'
+import Img from '../components/Img'
+import People from '../components/People'
 import { useAsync, useSession } from '../lib/session'
 import { WELCOME_POINTS } from '../lib/types'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const PEOPLE: [any, string, string][] = [
-  [GraduationCap, 'Students', 'Universities and colleges.'],
-  [Briefcase, 'Professionals', 'Office workers, marketers, developers.'],
-  [Store, 'Traders', 'Market traders and shop owners.'],
-  [Stethoscope, 'Health workers', 'Nurses and pharmacists.'],
-  [HeartHandshake, 'Parents', 'Mums and dads.'],
-  [Sprout, 'Farmers', 'Farming communities.'],
-  [Smartphone, 'App users', 'MoMo, music, rides, shopping.'],
-  [UserRound, 'And you', '18+ and living in Ghana.'],
+const PICKED: [string, string][] = [
+  ['Keep your profile up to date', 'We match studies to who you are.'],
+  ['Answer a few questions', 'A short check to see if you fit.'],
+  ['Get picked', 'We let you know if you’re in.'],
+  ['Take part and get paid', 'Paid to MoMo once it’s done.'],
 ]
 
 const CHECKS: [any, string][] = [
@@ -117,19 +115,25 @@ export default function Community() {
       )}
 
       {/* who's on gigotter */}
-      <section className="container-x py-24 md:py-32">
-        <Reveal><SectionHead eyebrow="Who’s on Gigotter" title={<SplitReveal inView>Student. Trader. Nurse. Farmer. <span className="em">And you.</span></SplitReveal>} /></Reveal>
-        <div className="mt-12 grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {PEOPLE.map(([I, t, d], i) => (
-            <Reveal key={t} delay={(i % 4) * 0.05} className="h-full">
-              <div className={`flex h-full min-h-[180px] flex-col p-6 ${t === 'And you' ? 'bg-brand-900 text-white' : 'bg-white'}`}>
-                <I className={`h-6 w-6 ${t === 'And you' ? 'text-brand-200' : 'text-brand-700'}`} strokeWidth={1.6} />
-                <h3 className={`mt-auto pt-8 text-lg font-semibold tracking-[-0.02em] ${t === 'And you' ? 'text-white' : ''}`}>{t}</h3>
-                <p className={`mt-1.5 text-[15px] leading-relaxed ${t === 'And you' ? 'text-white/70' : 'text-ink-muted'}`}>{d}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+      <section className="py-24 md:py-32">
+        <Reveal className="container-x"><SectionHead eyebrow="Who’s on Gigotter" title={<SplitReveal inView>Student. Trader. Nurse. Farmer. <span className="em">And you.</span></SplitReveal>} body="Tap a person to see gigs that fit." /></Reveal>
+        <div className="mt-10"><People mode="earn" /></div>
+      </section>
+
+      {/* getting picked */}
+      <section className="container-x grid items-center gap-10 pb-24 md:grid-cols-2 md:pb-32">
+        <Reveal>
+          <SectionHead eyebrow="Studies" title={<>How you get <span className="em">picked.</span></>} />
+          <ol className="mt-8 space-y-5">
+            {PICKED.map(([t, d], i) => (
+              <li key={t} className="flex gap-4">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700">{i + 1}</span>
+                <span><b className="block font-semibold">{t}</b><span className="text-[15px] text-ink-muted">{d}</span></span>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+        <Reveal delay={0.08}><Img src={['/images/community-picked.jpg', GIG_COVERS.focus_group]} alt="A small group discussion" className="aspect-[4/3.4] w-full rounded-[28px]" /></Reveal>
       </section>
 
       {/* verification + why it's worth it */}

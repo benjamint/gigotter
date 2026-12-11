@@ -19,3 +19,20 @@ Until a file exists, the site shows a neutral placeholder in its place.
 | gig-other.jpg | Default cover for anything else | Any warm street scene |
 
 Free sources with African subjects: Unsplash, Pexels, Nappy (nappy.co). Admins can also upload a cover photo per gig in the admin portal.
+
+## New photo slots (placeholders until you add them)
+
+Drop a JPG at the path and it replaces the placeholder automatically. No code change needed.
+
+**People carousel** (portrait, about 900×1200): `people/<name>.jpg` for each of:
+student, trader, shop-owner, nurse, pharmacist, parent, farmer, professional, developer,
+teacher, driver, momo-agent, creator, app-user, small-business, banker
+
+**Research methods** (landscape, about 1600×1200): `methods/<name>.jpg` for each of:
+user-interviews, usability-testing, concept-prototype-testing, discovery-research,
+surveys, creative-concept-testing, pricing-conjoint
+
+**Idea validation** (landscape): `validate/<name>.jpg` for each of:
+focus-groups, design-thinking, app-testing, interviews, surveys
+
+**Community**: `community-picked.jpg` (a small group discussion)

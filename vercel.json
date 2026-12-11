@@ -73,7 +73,7 @@
       "destination": "/api/page?path=/gigs/:id"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!images/).*)",
       "destination": "/app.html"
     }
   ],

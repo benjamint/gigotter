@@ -7,19 +7,21 @@ import FAQ from '../components/Faq'
 import { Magnetic, SplitReveal } from '../components/motion'
 import { Reveal, SectionHead } from '../components/ui'
 import { HeroOlive, ZoomPhoto } from '../components/v2'
-import { GIG_COVERS } from '../lib/images'
+import { GIG_COVERS, IMG } from '../lib/images'
+import Img from '../components/Img'
+import People from '../components/People'
 import { scrollToEl } from '../lib/scroll'
 import type { GigType } from '../lib/types'
 import { BarsMock, ShortlistMock } from './Business'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const FORMATS: { I: any; type?: GigType; t: string; d: string; bg: string }[] = [
-  { I: MessagesSquare, type: 'focus_group', t: 'Focus groups', d: '6 to 10 of your target users, talking through your idea.', bg: 'bg-[#c9d6c8]' },
-  { I: Lightbulb, t: 'Design thinking workshops', d: 'Map the problem and test ideas with real users.', bg: 'bg-brand-50' },
-  { I: Smartphone, type: 'app_testing', t: 'App and prototype testing', d: 'Watch people use your app and see where they get stuck.', bg: 'bg-[#d6e4d9]' },
-  { I: Mic, type: 'interview', t: 'One-to-one interviews', d: 'In person, by phone or on video.', bg: 'bg-[#dce8df]' },
-  { I: ClipboardList, type: 'survey', t: 'Demand surveys', d: 'Ask hundreds of people if they want it.', bg: 'bg-brand-200' },
+const FORMATS: { I: any; type?: GigType; t: string; d: string; bg: string; img: string; fb: string }[] = [
+  { I: MessagesSquare, type: 'focus_group', t: 'Focus groups', d: '6 to 10 of your target users, talking through your idea.', bg: 'bg-[#c9d6c8]', img: '/images/validate/focus-groups.jpg', fb: GIG_COVERS.focus_group },
+  { I: Lightbulb, t: 'Design thinking workshops', d: 'Map the problem and test ideas with real users.', bg: 'bg-brand-50', img: '/images/validate/design-thinking.jpg', fb: IMG.business },
+  { I: Smartphone, type: 'app_testing', t: 'App and prototype testing', d: 'Watch people use your app and see where they get stuck.', bg: 'bg-[#d6e4d9]', img: '/images/validate/app-testing.jpg', fb: GIG_COVERS.survey },
+  { I: Mic, type: 'interview', t: 'One-to-one interviews', d: 'In person, by phone or on video.', bg: 'bg-[#dce8df]', img: '/images/validate/interviews.jpg', fb: IMG.step2 },
+  { I: ClipboardList, type: 'survey', t: 'Demand surveys', d: 'Ask hundreds of people if they want it.', bg: 'bg-brand-200', img: '/images/validate/surveys.jpg', fb: GIG_COVERS.onboarding },
 ]
 
 const STEPS = [
@@ -87,11 +89,13 @@ export default function Validate() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FORMATS.map((f, i) => (
             <Reveal key={f.t} delay={(i % 3) * 0.06} className="h-full">
-              <div className="flex h-full flex-col rounded-[24px] border border-line bg-white p-7">
-                <span className={`grid h-12 w-12 place-items-center rounded-2xl ${f.bg}`}><f.I className="h-5 w-5" strokeWidth={1.6} /></span>
-                <h3 className="mt-8 text-xl tracking-[-0.02em]">{f.t}</h3>
+              <div className="flex h-full flex-col overflow-hidden rounded-[24px] border border-line bg-white">
+                <Img src={[f.img, f.fb]} alt="" className="aspect-[16/10] w-full" />
+                <div className="flex flex-1 flex-col p-6">
+                <h3 className="text-xl tracking-[-0.02em]">{f.t}</h3>
                 <p className="mt-2 flex-1 text-[15px] leading-relaxed text-ink-muted">{f.d}</p>
                 <button type="button" onClick={() => toBrief(f.type)} className="link-u mt-6 inline-flex w-fit items-center gap-2 text-sm font-medium">Plan this <ArrowRight className="h-4 w-4" /></button>
+                </div>
               </div>
             </Reveal>
           ))}
@@ -105,6 +109,11 @@ export default function Validate() {
             </div>
           </Reveal>
         </div>
+      </section>
+
+      <section className="pb-24 md:pb-32">
+        <Reveal className="container-x"><SectionHead eyebrow="Our people" title={<SplitReveal inView>Test with the people <span className="em">you build for.</span></SplitReveal>} body="Tap a person to see what you could ask them." /></Reveal>
+        <div className="mt-10"><People /></div>
       </section>
 
       {/* steps + what you get */}

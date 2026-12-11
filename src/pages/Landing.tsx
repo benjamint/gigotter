@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Check, IdCard, ScanSearch, UserCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import GigCard from '../components/GigCard'
+import People from '../components/People'
 import { Reveal, SectionHead } from '../components/ui'
 import { TestimonialStrip } from '../components/Feeds'
 import FAQ from '../components/Faq'
@@ -67,11 +68,15 @@ export default function Landing() {
       </section>
 
       {/* ───────── PEOPLE ───────── */}
-      <section className="container-x pb-24 md:pb-32">
-        <Reveal><SectionHead eyebrow="Our people" title={<SplitReveal inView>Reach people <span className="em">like these.</span></SplitReveal>} /></Reveal>
-        <Reveal delay={0.06} className="mt-8 flex flex-wrap gap-2">
-          {PEOPLE.map((p) => <span key={p} className="rounded-full border border-line bg-white px-4 py-2 text-[15px]">{p}</span>)}
-          <Link to="/community" className="rounded-full bg-brand-900 px-4 py-2 text-[15px] text-white">See our community →</Link>
+      <section className="pb-24 md:pb-32">
+        <Reveal className="container-x flex flex-wrap items-end justify-between gap-6">
+          <SectionHead eyebrow="Our people" title={<SplitReveal inView>Who do you need <span className="em">to reach?</span></SplitReveal>} body="Tap a person to see what they can help with." />
+          <Link to="/community" className="group inline-flex items-center gap-2 text-sm font-medium">Our community <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
+        </Reveal>
+        <div className="mt-10"><People /></div>
+        <Reveal className="container-x mt-8 flex flex-wrap items-center gap-2 text-sm">
+          <span className="mr-1 text-ink-muted">Pick by</span>
+          {PICK_BY.map((t) => <span key={t} className="rounded-full border border-line bg-white px-3 py-1.5">{t}</span>)}
         </Reveal>
       </section>
 
@@ -194,7 +199,7 @@ function Side({ tone, tag, title, img, alt, points, links, cta, delay = 0 }: {
   )
 }
 
-const PEOPLE = ['Students', 'Professionals', 'Traders', 'Shop owners', 'Health workers', 'Parents', 'Farmers', 'App users']
+const PICK_BY = ['Age', 'Region', 'School', 'Job', 'Income', 'Apps used', 'Your own questions']
 
 const HOW: [string, string][] = [
   ['Brief us', 'Who you need and what to learn.'],

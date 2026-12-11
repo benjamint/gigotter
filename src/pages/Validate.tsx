@@ -14,32 +14,29 @@ import { BarsMock, ShortlistMock } from './Business'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const WHO = ['Founders with a new idea', 'People building apps (vibe coding included)', 'Product and design teams', 'Agencies and researchers', 'Brands launching something new']
-
 const FORMATS: { I: any; type?: GigType; t: string; d: string; bg: string }[] = [
-  { I: MessagesSquare, type: 'focus_group', t: 'Focus groups', d: 'Six to ten of the exact people you want to reach, in one room or on a call, talking through your idea.', bg: 'bg-[#c9d6c8]' },
-  { I: Lightbulb, t: 'Design thinking workshops', d: 'A hands-on session to map the problem, sketch ideas and test them with real users, run by a facilitator with a product, design and tech background.', bg: 'bg-brand-50' },
-  { I: Smartphone, type: 'app_testing', t: 'App and prototype testing', d: 'People try your app, website or clickable prototype while we watch where they get stuck.', bg: 'bg-[#d6e4d9]' },
-  { I: Mic, type: 'interview', t: 'One-to-one interviews', d: 'Deeper conversations, in person, by phone or as recorded video answers.', bg: 'bg-[#dce8df]' },
-  { I: ClipboardList, type: 'survey', t: 'Quick demand surveys', d: 'Ask a few hundred people the questions that tell you whether it’s worth building.', bg: 'bg-brand-200' },
+  { I: MessagesSquare, type: 'focus_group', t: 'Focus groups', d: '6 to 10 of your target users, talking through your idea.', bg: 'bg-[#c9d6c8]' },
+  { I: Lightbulb, t: 'Design thinking workshops', d: 'Map the problem and test ideas with real users.', bg: 'bg-brand-50' },
+  { I: Smartphone, type: 'app_testing', t: 'App and prototype testing', d: 'Watch people use your app and see where they get stuck.', bg: 'bg-[#d6e4d9]' },
+  { I: Mic, type: 'interview', t: 'One-to-one interviews', d: 'In person, by phone or on video.', bg: 'bg-[#dce8df]' },
+  { I: ClipboardList, type: 'survey', t: 'Demand surveys', d: 'Ask hundreds of people if they want it.', bg: 'bg-brand-200' },
 ]
 
 const STEPS = [
-  { t: 'Tell us your idea', d: 'What you want to learn, and who you want to hear from.' },
-  { t: 'We find the right people', d: 'We screen by age, location, habits or your own questions. You approve the shortlist.' },
-  { t: 'We run the session', d: 'In person or remote, recorded, with you watching if you like.' },
-  { t: 'You get the results', d: 'Recordings, notes, the main findings and what we’d do next.' },
+  { t: 'Tell us your idea', d: 'And who you want to hear from.' },
+  { t: 'We find the people', d: 'You approve the shortlist.' },
+  { t: 'We run the session', d: 'Recorded. Watch live if you like.' },
+  { t: 'You get the results', d: 'Findings and next steps.' },
 ]
 
-const GET = ['Who took part, and why they fit', 'Recordings, and notes or transcripts', 'A short summary of what we learned', 'Clear next steps: build, change or stop']
+const GET = ['Who took part', 'Recordings and notes', 'A short summary', 'Next steps: build, change or stop']
 
 const QA: [string, string][] = [
-  ['Do I need a finished product?', 'No. A sketch, a slide, a landing page or a rough prototype is enough. The earlier you test, the cheaper it is to change course.'],
-  ['Who can you find?', 'People across Ghana: students, young professionals, traders, parents, drivers, farmers and more. Tell us who you need, and we’ll say honestly if it’s hard to find.'],
-  ['Can I watch or join the session?', 'Yes. Join in person, or watch on a call. We can also run it without you so people speak freely.'],
-  ['How long does it take?', 'We reply within 1 working day with a plan and a price. Finding the right people usually takes a few days, depending on who you need.'],
-  ['How much does it cost?', 'It depends on how many people, who they are and the format. You get a fixed price before anything starts.'],
-  ['Can you sign an NDA?', 'Yes. Tell us and we’ll sign before we start. People taking part only see what they need to.'],
+  ['Do I need a finished product?', 'No. A sketch or rough prototype is enough.'],
+  ['Who can you find?', 'Students, professionals, traders, parents and more, across Ghana.'],
+  ['Can I watch?', 'Yes, in person or on a call.'],
+  ['How long does it take?', 'Usually a few days to find the right people.'],
+  ['Can you sign an NDA?', 'Yes. We sign before we start.'],
 ]
 
 /** /validate: idea validation for founders and people building products. */
@@ -64,7 +61,7 @@ export default function Validate() {
               <SplitReveal delay={0.1}>Know if your idea works <span className="em">before you build it.</span></SplitReveal>
             </h1>
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.7, ease: EASE }} className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted md:text-xl">
-              Tell us who you want to hear from, like Gen Z who stream music in Accra, and what you need to learn. We find the right people, run the session and send you the recordings and results.
+              Tell us who to ask. We find them, run the session and send you the results.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.7, ease: EASE }} className="mt-9 flex flex-wrap gap-3">
               <Magnetic><button type="button" onClick={() => toBrief()} className="btn-primary px-7 py-3.5">Tell us what to test <ArrowRight className="h-4 w-4" /></button></Magnetic>
@@ -83,20 +80,10 @@ export default function Validate() {
         </div>
       </HeroOlive>
 
-      {/* who it's for */}
-      <section className="container-x pt-16">
-        <Reveal>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-2 text-sm font-medium text-ink-muted">For</span>
-            {WHO.map((w) => <span key={w} className="rounded-full border border-line bg-white px-3.5 py-1.5 text-sm">{w}</span>)}
-          </div>
-        </Reveal>
-      </section>
-
       {/* formats */}
       <section id="formats" className="container-x scroll-mt-24 py-24 md:py-32">
         <Reveal><SectionHead eyebrow="What we run" title={<SplitReveal inView>Pick how you want to <span className="em">learn.</span></SplitReveal>}
-          body="Not sure which? Tell us what you’re trying to find out and we’ll suggest the right mix." /></Reveal>
+          body="Not sure? We’ll suggest one." /></Reveal>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FORMATS.map((f, i) => (
             <Reveal key={f.t} delay={(i % 3) * 0.06} className="h-full">
@@ -113,7 +100,7 @@ export default function Validate() {
               <Users className="h-6 w-6 text-brand-200" strokeWidth={1.6} />
               <div className="mt-8">
                 <h3 className="text-xl tracking-[-0.02em] text-white">Example brief</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-white/70">“Talk to 8 Gen Z music-streaming users in Accra about whether they’d pay for a student plan.”</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/70">“Ask 8 Gen Z music streamers in Accra if they’d pay for a student plan.”</p>
               </div>
             </div>
           </Reveal>
@@ -144,26 +131,26 @@ export default function Validate() {
       <section className="container-x grid items-center gap-10 py-24 md:grid-cols-2 md:py-32">
         <Reveal>
           <SectionHead eyebrow="What you get" title={<>Answers you can <span className="em">act on.</span></>}
-            body="Not just opinions. You see who said what, and why it matters for your idea." />
+            />
           <ul className="mt-8 space-y-3">
             {GET.map((t) => <li key={t} className="flex items-center gap-3 font-medium"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600"><Check className="h-4 w-4" /></span>{t}</li>)}
           </ul>
-          <p className="mt-8 text-sm text-ink-muted">Want a specific method, like usability testing or pricing research? <Link to="/research" className="link-u font-medium text-ink">See all research methods</Link>. Need field work instead? <Link to="/business" className="link-u font-medium text-ink">See field work</Link>.</p>
+          <p className="mt-8 text-sm text-ink-muted">Need a specific method? <Link to="/research" className="link-u font-medium text-ink">See research</Link></p>
         </Reveal>
         <Reveal delay={0.1}>
           <div className="min-w-0 rounded-[22px] border border-line bg-white p-5 shadow-[0_18px_50px_-30px_rgba(16,41,31,.35)] md:ml-auto md:max-w-[440px]"><BarsMock /></div>
         </Reveal>
       </section>
 
-      <FAQ items={QA} title="Questions from founders." body="Anything else? Email hello@gigotter.com and we’ll reply within 1 working day." />
+      <FAQ items={QA} title="Questions from founders." />
 
       <section className="container-x grid gap-10 pb-8 lg:grid-cols-[.85fr_1.15fr]">
         <Reveal>
           <SectionHead eyebrow="Get started" title={<>What do you want to <span className="em">test?</span></>}
-            body="Share your idea and who it’s for. We’ll call or WhatsApp you within 1 working day with a plan and a fixed price. Nothing is final until you say go." />
+            body="We reply within 1 working day with a plan and a price." />
         </Reveal>
         <div id="brief" ref={form} className="scroll-mt-24">
-          <BriefForm preset={preset} tag="Idea validation" placeholder="e.g. Talk to 8 Gen Z music-streaming users in Accra about paying for a student plan" />
+          <BriefForm preset={preset} tag="Idea validation" placeholder="e.g. Ask 8 Gen Z music streamers in Accra if they’d pay for a student plan" />
         </div>
       </section>
     </>

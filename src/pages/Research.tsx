@@ -14,10 +14,10 @@ const EASE = [0.22, 1, 0.36, 1] as const
 const PHOTO: Record<MethodGroup, string> = { customer: GIG_COVERS.focus_group, market: GIG_COVERS.research }
 
 const STEPS = [
-  { t: 'Brief us', d: 'Tell us what you want to learn and who you need to hear from.' },
-  { t: 'We find the right people', d: 'We screen by age, place, job, habits or your own questions. You approve who takes part.' },
-  { t: 'Everyone is checked', d: 'Every person has shown an ID and a selfie, and has one account only.' },
-  { t: 'We run it and report', d: 'We run the sessions, pay the people taking part, and send you the results.' },
+  { t: 'Brief us', d: 'What to learn, and from whom.' },
+  { t: 'We find the people', d: 'You approve who takes part.' },
+  { t: 'Everyone is checked', d: 'ID and selfie. One account each.' },
+  { t: 'We run it and report', d: 'You get the results.' },
 ]
 
 /** Cards linking to each method, grouped. */
@@ -80,7 +80,7 @@ function Brief({ tag, placeholder, preset, formRef, title }: { tag: string; plac
     <section className="container-x grid gap-10 pb-8 pt-24 md:pt-32 lg:grid-cols-[.85fr_1.15fr]">
       <Reveal>
         <SectionHead eyebrow="Get started" title={title}
-          body="Tell us what you want to learn and who you need. We’ll call or WhatsApp you within 1 working day with a plan and a fixed price. Nothing is final until you say go." />
+          body="We reply within 1 working day with a plan and a price." />
         <ul className="mt-8 space-y-3">
           {['The right people, checked by us', 'A fixed price before anything starts', 'Recordings and results you can share'].map((t) => (
             <li key={t} className="flex items-center gap-3 font-medium"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600"><Check className="h-4 w-4" /></span>{t}</li>
@@ -117,7 +117,7 @@ export default function Research() {
               <SplitReveal delay={0.1}>Research with real people <span className="em">across Ghana.</span></SplitReveal>
             </h1>
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.7, ease: EASE }} className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted md:text-xl">
-              Interviews, usability tests, concept tests, surveys and pricing studies with the exact people you need. We find them, check them, run it and send you the results.
+              Interviews, tests, surveys and pricing studies. With the exact people you need.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.7, ease: EASE }} className="mt-9 flex flex-wrap gap-3">
               <Magnetic><button type="button" onClick={b.go} className="btn-primary px-7 py-3.5">Plan a study <ArrowRight className="h-4 w-4" /></button></Magnetic>
@@ -134,7 +134,7 @@ export default function Research() {
       </HeroOlive>
       <section id="methods" className="container-x scroll-mt-24 py-24 md:py-32">
         <Reveal><SectionHead eyebrow="Methods" title={<SplitReveal inView>Pick how you want to <span className="em">learn.</span></SplitReveal>}
-          body="Not sure which? Tell us what you want to find out and we’ll suggest the right mix." /></Reveal>
+          body="Not sure? We’ll suggest one." /></Reveal>
         <div className="mt-12"><MethodCards /></div>
         <p className="mt-10 text-[15px] text-ink-muted">Testing a brand-new idea? See <Link to="/validate" className="link-u font-medium text-ink">idea validation</Link>. Need work done on the ground? See <Link to="/business" className="link-u font-medium text-ink">field work</Link>.</p>
       </section>

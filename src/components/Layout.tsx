@@ -63,13 +63,13 @@ export default function Layout() {
   useEffect(() => { listCaseStudies().then((r) => setHasCases(r.length > 0)).catch(() => {}) }, [])
   const groups: NavGroup[] = [
     { label: 'Solutions', mobile: 'For founders & businesses', items: [
-      { to: '/validate', label: 'Idea validation', desc: 'Test your idea with the right people before you build', icon: Lightbulb },
-      { to: '/research', label: 'Research', desc: 'Interviews, usability tests, surveys, pricing and more', icon: Microscope },
-      { to: '/business', label: 'Field work', desc: 'Customer sign-ups, surveys and store checks across Ghana', icon: Briefcase },
+      { to: '/validate', label: 'Idea validation', desc: 'Test it before you build it', icon: Lightbulb },
+      { to: '/research', label: 'Research', desc: 'Interviews, tests and surveys', icon: Microscope },
+      { to: '/business', label: 'Field work', desc: 'Sign-ups, surveys and shop visits', icon: Briefcase },
     ] },
     { label: 'Earn', mobile: 'Earn with Gigotter', items: [
-      { to: '/gigs', label: 'Find work', desc: 'Paid gigs and studies, paid to MoMo', icon: Search },
-      { to: '/community', label: 'Our community', desc: 'Who’s on Gigotter, and who can join', icon: Users },
+      { to: '/gigs', label: 'Find work', desc: 'Paid gigs, paid to MoMo', icon: Search },
+      { to: '/community', label: 'Our community', desc: 'Who can join', icon: Users },
     ] },
     { to: '/rewards', label: 'Rewards', gift: true },
     ...(hasCases ? [{ to: '/case-studies', label: 'Case studies' }] : []),
@@ -151,7 +151,7 @@ export default function Layout() {
         <div className="container-x grid gap-10 py-16 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
             <Logo />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-muted">Real people across Ghana to test your ideas and get work done on the ground.</p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-muted">Real people across Ghana. For your ideas and your business.</p>
           </div>
           <div className="text-sm">
             <div className="mb-4 text-ink-muted">Solutions</div>

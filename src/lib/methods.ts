@@ -7,8 +7,8 @@ import type { GigType } from './types'
 
 export type MethodGroup = 'customer' | 'market'
 export const METHOD_GROUPS: Record<MethodGroup, { label: string; blurb: string }> = {
-  customer: { label: 'Customer research', blurb: 'Understand the people you build for: what they need, how they use your product and what they’ll pick.' },
-  market: { label: 'Market research', blurb: 'Numbers you can plan with: demand, reactions to your creative and the price people will pay.' },
+  customer: { label: 'Customer research', blurb: 'Understand what people need and how they use your product.' },
+  market: { label: 'Market research', blurb: 'Demand, ad reactions and pricing.' },
 }
 
 export interface Method {
@@ -36,7 +36,7 @@ export const METHODS: Method[] = [
     slug: 'user-interviews', group: 'customer', name: 'User interviews', workType: 'interview',
     card: 'One-to-one conversations that show what people need, and why.',
     h1: 'Talk to the people who use what you build.', h1em: 'use what you build.',
-    sub: 'One-to-one conversations with the right people in Ghana, in person, by phone or on video. Hear what they need in their own words.',
+    sub: 'One-to-one, in person, by phone or on video. Hear what people need in their own words.',
     why: 'Surveys tell you what. Interviews tell you why.',
     types: [['Discovery interviews', 'Learn how people do things today, before you decide what to build.'], ['Jobs to be done', 'Find the job your product is hired for, and what it competes with.'], ['Win and loss interviews', 'Ask buyers why they chose you, or didn’t.'], ['Feedback interviews', 'Walk people through an idea, a feature or a change and hear their reactions.']],
     when: ['Before you build, to check the problem is real', 'When numbers dip and you don’t know why', 'When you’re entering a new market or customer group'],
@@ -49,7 +49,7 @@ export const METHODS: Method[] = [
     slug: 'usability-testing', group: 'customer', name: 'Usability testing', workType: 'app_testing',
     card: 'Watch real people use your app or website and see where they get stuck.',
     h1: 'Usability testing, with the right users.', h1em: 'with the right users.',
-    sub: 'Watch real people in Ghana use your app, website or USSD flow, say what they think out loud, and show you where they get stuck.',
+    sub: 'Watch real people use your app, website or USSD flow and see where they get stuck.',
     why: 'What people say and what people do are different. Watch them do it.',
     types: [['Moderated tests', 'We sit with each person, in person or on a call, and ask follow-up questions as they go.'], ['Task-based tests', 'People try set tasks, like “send money” or “book a delivery”, and we note what works.'], ['Mobile and low-data tests', 'Test on the phones and networks your users really have.'], ['In-person tests', 'For products used in shops, markets or offices, we test where they’re used.']],
     when: ['Before launch, to find problems while they’re cheap to fix', 'After a redesign, to check it’s actually easier', 'When people sign up but don’t come back'],
@@ -62,7 +62,7 @@ export const METHODS: Method[] = [
     slug: 'concept-prototype-testing', group: 'customer', name: 'Concept & prototype testing', workType: 'app_testing',
     card: 'Test the idea or prototype before you spend on building it.',
     h1: 'Test the idea before you build it.', h1em: 'before you build it.',
-    sub: 'Put your concept, prototype or message in front of the people you want to reach, while changes still cost an afternoon, not a month.',
+    sub: 'Show your concept or prototype to the right people while changes are still cheap.',
     why: 'Building the wrong thing is the most expensive mistake. Find out early.',
     types: [['Prototype testing', 'People try a clickable prototype and tell you what they’d expect next.'], ['Concept comparisons', 'Show two or three ideas side by side and see which one wins, and why.'], ['Message testing', 'Check people understand what you offer, in the words you plan to use.'], ['Feature checks', 'Ask the right people whether a feature is worth building.']],
     when: ['Before your team starts building', 'When you have more ideas than time', 'Before a launch, to check the message lands'],
@@ -75,7 +75,7 @@ export const METHODS: Method[] = [
     slug: 'discovery-research', group: 'customer', name: 'Discovery research', workType: 'interview',
     card: 'Find the real problems worth solving, before you decide what to build.',
     h1: 'Find the problem worth solving.', h1em: 'worth solving.',
-    sub: 'Spend time with the people you want to serve: how they live, work, buy and pay today. Start from what’s real, not from guesses.',
+    sub: 'Learn how people live, work, buy and pay today. Start from what’s real.',
     why: 'Great products start with a problem people already feel.',
     types: [['In-context visits', 'We visit people at home, at work or in the market to see how things really happen.'], ['Diary studies', 'People record what they do over days or weeks, on their phone.'], ['Exploratory interviews', 'Open conversations to map needs, habits and workarounds.'], ['Ongoing check-ins', 'A regular set of conversations every week or month, so you keep learning.']],
     when: ['At the start of a new product or market', 'When you’re not sure which problem to solve first', 'When you want to keep learning, not just once'],
@@ -88,7 +88,7 @@ export const METHODS: Method[] = [
     slug: 'surveys', group: 'market', name: 'Surveys', workType: 'survey',
     card: 'Answers from many people, in person, by phone or online.',
     h1: 'Survey answers you can trust.', h1em: 'you can trust.',
-    sub: 'Ask the right people in Ghana, in person, by phone or online. Every answer is checked, and you get one clean spreadsheet.',
+    sub: 'In person, by phone or online. Every answer checked, in one spreadsheet.',
     why: 'A survey is only as good as the people who answer it.',
     types: [['Online surveys', 'Sent to the people you want to reach, on their phones.'], ['Face-to-face surveys', 'Our people ask the questions in markets, shops, homes and campuses.'], ['Phone surveys', 'For people who don’t do forms, or live far away.'], ['Demand checks', 'Quick questions to see how many people would want what you’re planning.']],
     when: ['When you need numbers, not just opinions', 'To size demand before you launch', 'To compare groups, cities or regions'],
@@ -101,7 +101,7 @@ export const METHODS: Method[] = [
     slug: 'creative-concept-testing', group: 'market', name: 'Creative & concept testing', workType: 'research',
     card: 'Test ads, packaging and campaigns before you spend on them.',
     h1: 'Test the creative before you spend on it.', h1em: 'before you spend on it.',
-    sub: 'Show your ads, packaging, names and campaigns to the people you want to reach, and learn what stands out before the money goes out.',
+    sub: 'Test ads, packaging and names before you spend.',
     why: 'Don’t let your ad budget be the test.',
     types: [['Ad and video testing', 'See what people notice, remember and feel about your ad.'], ['Packaging and naming', 'Check which pack, name or logo people pick off the shelf.'], ['Taglines and claims', 'Make sure people understand and believe what you say.'], ['Campaign checks', 'Test the full idea with the audience before launch.']],
     when: ['Before a big campaign or launch', 'When the team can’t agree on the creative', 'When entering a new city or audience'],
@@ -114,7 +114,7 @@ export const METHODS: Method[] = [
     slug: 'pricing-conjoint', group: 'market', name: 'Pricing & conjoint', workType: 'survey',
     card: 'Find the price people will pay, and the features that matter most.',
     h1: 'Find the price the market will pay.', h1em: 'the market will pay.',
-    sub: 'Learn what people in Ghana will pay and which features they’d trade for a lower price, before you set a number, raise a price or launch a new plan.',
+    sub: 'Find out what people will pay before you set a price.',
     why: 'Guess the price wrong and you leave money behind, or customers.',
     types: [['Price range checks', 'Find the price people see as too cheap, fair and too expensive (Van Westendorp).'], ['Price points', 'See how many would buy at each price, to find the best one (Gabor-Granger).'], ['Conjoint and trade-offs', 'Learn which features matter most by asking people to choose between bundles.'], ['Plans and bundles', 'Check how to split features and prices across plans.']],
     when: ['Before you launch or change a price', 'When planning plans, bundles or mobile money pricing', 'When you’re not sure which features people value'],

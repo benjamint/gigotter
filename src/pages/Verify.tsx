@@ -22,7 +22,7 @@ const ALL_STEPS = [
 ] as const
 /** Non-students verify with a Ghana Card and selfie only: no student card step. */
 const stepsFor = (t: AccountType) => ALL_STEPS.filter((s) => t === 'student' || s.key !== 'student')
-const MIN_AGE: Record<AccountType, number> = { student: 16, general: 18 }
+const MIN_AGE: Record<AccountType, number> = { student: 18, general: 18 }
 const PHOTO_COL = { id: 'id_card_path', student: 'student_card_path', selfie: 'selfie_path' } as const
 const PHOTO_NAME = { id: 'id-card', student: 'student-card', selfie: 'selfie' } as const
 type PhotoKey = keyof typeof PHOTO_COL

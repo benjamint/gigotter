@@ -22,7 +22,7 @@ const PEOPLE: [any, string, string][] = [
   [HeartHandshake, 'Parents', 'Mums and dads who know what families need.'],
   [Sprout, 'Farmers', 'Farmers and people in farming communities.'],
   [Smartphone, 'App users', 'Mobile money, music, ride-hailing and shopping app users.'],
-  [UserRound, 'And you', 'If you live in Ghana, there’s a place for you.'],
+  [UserRound, 'And you', 'If you live in Ghana and you’re 18 or over, there’s a place for you.'],
 ]
 
 const STUDIES: [any, string, string][] = [
@@ -50,7 +50,7 @@ const WORTH: [any, string, string][] = [
 ]
 
 const QA: [string, string][] = [
-  ['Who can join Gigotter?', 'Anyone in Ghana: students aged 16 and over, and everyone else aged 18 and over. Students show a student ID, an ID card and a selfie. Everyone else shows a Ghana Card and a selfie.'],
+  ['Who can join Gigotter?', 'Anyone in Ghana aged 18 or over. Students show a student ID, an ID card and a selfie. Everyone else shows a Ghana Card and a selfie.'],
   ['How much can I earn?', 'It depends on the gig. Every gig shows exactly what it pays and what you need to do before you join. Some gigs pay in Gigotter points, which you can swap for airtime and data.'],
   ['What kinds of gigs are there?', 'Focus groups, interviews, surveys, app and website tests, customer sign-ups, shop visits and errands. Some are remote, some are in person.'],
   ['How do I get picked for a study?', 'Some gigs are open to everyone who’s verified. Others, like focus groups, need certain people: you answer a few questions and we pick who fits.'],

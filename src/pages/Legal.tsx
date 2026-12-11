@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import type { ReactNode } from 'react'
 
-const UPDATED = '19 November 2026'
+const UPDATED = '11 December 2026'
 const CONTACT = 'hello@gigotter.com'
 
 type Section = { id: string; title: string; body: ReactNode }
@@ -143,7 +143,7 @@ export function Privacy() {
         },
         {
           id: 'age', title: 'Age',
-          body: <p>Gigotter is for students aged 18 and over. We do not knowingly collect information from anyone under 18; if we learn we have, we will delete it.</p>,
+          body: <p>Gigotter is for people aged 18 and over. We do not knowingly collect information from anyone under 18; if we learn we have, we will delete it.</p>,
         },
         {
           id: 'changes', title: 'Changes to this policy',
@@ -164,12 +164,13 @@ export function Terms() {
       sections={[
         {
           id: 'service', title: 'What Gigotter is',
-          body: <p>Gigotter connects verified students with businesses (“clients”) that need tasks done, such as onboarding customers, recruiting for focus groups, field research and surveys. We publish paid gigs, check the work students submit and pay students for approved work.</p>,
+          body: <p>Gigotter connects verified members (students and other adults in Ghana) with businesses and researchers (“clients”) that need tasks done, such as onboarding customers, focus groups, interviews, user testing, field research and surveys. We publish paid gigs, check the work members submit and pay members for approved work.</p>,
         },
         {
           id: 'eligibility', title: 'Who can join',
           body: <UL items={[
-            'You must be at least 18 years old and currently enrolled at a university, polytechnic, college or similar institution.',
+            'You must be at least 18 years old.',
+            'To join as a student, you must be currently enrolled at a university, polytechnic, college or similar institution. Anyone else joins with a Ghana Card.',
             'You may only have one account, and it must be in your own legal name.',
             'You must complete verification with genuine, current documents. We may approve or decline any application, and may ask you to verify again.',
           ]} />,

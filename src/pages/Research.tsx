@@ -17,8 +17,8 @@ const EASE = [0.22, 1, 0.36, 1] as const
 const PHOTO: Record<MethodGroup, string> = { customer: GIG_COVERS.focus_group, market: GIG_COVERS.research }
 /** Placeholder photos until /images/methods/<slug>.jpg exists. */
 const FALLBACK: Record<string, string> = {
-  'user-interviews': IMG.step2, 'usability-testing': GIG_COVERS.survey, 'concept-prototype-testing': IMG.business,
-  'discovery-research': GIG_COVERS.research, surveys: GIG_COVERS.onboarding, 'creative-concept-testing': GIG_COVERS.content, 'pricing-conjoint': IMG.step3,
+  'user-interviews': IMG.fieldInterview, 'usability-testing': IMG.phones, 'concept-prototype-testing': IMG.workshop,
+  'discovery-research': GIG_COVERS.research, surveys: IMG.clipboard, 'creative-concept-testing': IMG.charts, 'pricing-conjoint': IMG.step3,
 }
 const methodImg = (m: Method) => [`/images/methods/${m.slug}.jpg`, FALLBACK[m.slug] ?? PHOTO[m.group]]
 
@@ -151,7 +151,7 @@ export default function Research() {
           </div>
           <div className="min-w-0">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 1.1, ease: EASE }}>
-              <ZoomPhoto src={GIG_COVERS.focus_group} alt="People taking part in a research session" eager className="aspect-[4/4.4] w-full" />
+              <ZoomPhoto src={IMG.interview} alt="A researcher interviewing someone" eager className="aspect-[4/4.4] w-full" />
             </motion.div>
           </div>
         </div>

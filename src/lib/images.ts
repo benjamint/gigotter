@@ -11,6 +11,13 @@ export const IMG = {
   step3: '/images/step-paid.jpg',       // phone showing mobile money / smiling student
   business: '/images/business.jpg',     // team / founder at work, for the "hire students" section
   auth: '/images/auth.jpg',             // campus scene, used beside sign-up / login
+  fieldInterview: '/images/photos/field-interview.jpg', // researcher with notebook outdoors
+  teamReview: '/images/photos/team-review.jpg',         // three people reviewing charts at a table
+  phones: '/images/photos/phones.jpg',                  // group on their phones outdoors
+  interview: '/images/photos/interview.jpg',            // one-to-one interview with clipboard
+  workshop: '/images/photos/workshop.jpg',              // sticky notes on a board
+  clipboard: '/images/photos/clipboard.jpg',            // filling a form on a clipboard
+  charts: '/images/photos/charts.jpg',                  // hands holding printed charts
 } as const
 
 export const GIG_COVERS: Record<GigType, string> = {

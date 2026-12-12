@@ -52,7 +52,7 @@ export default function Landing() {
       <section className="container-x py-24 md:py-32">
         <div className="grid gap-4 lg:grid-cols-2">
           <Side tone="bg-brand-50" tag="For businesses" title="Hear from real people. Get work done."
-            img={GIG_COVERS.focus_group} alt="People around a table talking"
+            img={IMG.teamReview} alt="Three people reviewing results together"
             links={[
               ['/validate', 'Idea validation', 'Test it before you build it'],
               ['/research', 'Research', 'Interviews, tests and surveys'],

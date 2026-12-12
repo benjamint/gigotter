@@ -18,10 +18,10 @@ const EASE = [0.22, 1, 0.36, 1] as const
 
 const FORMATS: { I: any; type?: GigType; t: string; d: string; bg: string; img: string; fb: string }[] = [
   { I: MessagesSquare, type: 'focus_group', t: 'Focus groups', d: '6 to 10 of your target users, talking through your idea.', bg: 'bg-[#c9d6c8]', img: '/images/validate/focus-groups.jpg', fb: GIG_COVERS.focus_group },
-  { I: Lightbulb, t: 'Design thinking workshops', d: 'Map the problem and test ideas with real users.', bg: 'bg-brand-50', img: '/images/validate/design-thinking.jpg', fb: IMG.business },
-  { I: Smartphone, type: 'app_testing', t: 'App and prototype testing', d: 'Watch people use your app and see where they get stuck.', bg: 'bg-[#d6e4d9]', img: '/images/validate/app-testing.jpg', fb: GIG_COVERS.survey },
-  { I: Mic, type: 'interview', t: 'One-to-one interviews', d: 'In person, by phone or on video.', bg: 'bg-[#dce8df]', img: '/images/validate/interviews.jpg', fb: IMG.step2 },
-  { I: ClipboardList, type: 'survey', t: 'Demand surveys', d: 'Ask hundreds of people if they want it.', bg: 'bg-brand-200', img: '/images/validate/surveys.jpg', fb: GIG_COVERS.onboarding },
+  { I: Lightbulb, t: 'Design thinking workshops', d: 'Map the problem and test ideas with real users.', bg: 'bg-brand-50', img: '/images/validate/design-thinking.jpg', fb: IMG.workshop },
+  { I: Smartphone, type: 'app_testing', t: 'App and prototype testing', d: 'Watch people use your app and see where they get stuck.', bg: 'bg-[#d6e4d9]', img: '/images/validate/app-testing.jpg', fb: IMG.phones },
+  { I: Mic, type: 'interview', t: 'One-to-one interviews', d: 'In person, by phone or on video.', bg: 'bg-[#dce8df]', img: '/images/validate/interviews.jpg', fb: IMG.interview },
+  { I: ClipboardList, type: 'survey', t: 'Demand surveys', d: 'Ask hundreds of people if they want it.', bg: 'bg-brand-200', img: '/images/validate/surveys.jpg', fb: IMG.clipboard },
 ]
 
 const STEPS = [
@@ -72,7 +72,7 @@ export default function Validate() {
           </div>
           <div className="relative min-w-0 pb-6">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 1.1, ease: EASE }}>
-              <ZoomPhoto src={GIG_COVERS.focus_group} alt="People around a table talking" eager className="aspect-[4/4.4] w-full" />
+              <ZoomPhoto src={IMG.teamReview} alt="Three people reviewing results together" eager className="aspect-[4/4.4] w-full" />
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease: EASE }}
               className="absolute bottom-0 left-3 w-[min(310px,84%)] motion-safe:animate-float rounded-[22px] border border-line bg-white p-4 shadow-[0_18px_50px_-24px_rgba(16,41,31,.35)] md:-left-5">

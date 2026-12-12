@@ -17,7 +17,10 @@ export const IMG = {
   interview: '/images/photos/interview.jpg',            // one-to-one interview with clipboard
   workshop: '/images/photos/workshop.jpg',              // sticky notes on a board
   clipboard: '/images/photos/clipboard.jpg',            // filling a form on a clipboard
-  charts: '/images/photos/charts.jpg',                  // hands holding printed charts
+  charts: '/images/photos/charts.jpg',                  // group leaning over printed charts on a table
+  teamTable: '/images/photos/team-table.jpg',           // team at a table with laptops, from above
+  community: '/images/photos/community.jpg',            // woman reading a sheet, group behind
+  streetChat: '/images/photos/street-chat.jpg',         // young people outdoors going over a sheet
 } as const
 
 export const GIG_COVERS: Record<GigType, string> = {

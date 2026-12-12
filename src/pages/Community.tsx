@@ -73,7 +73,7 @@ export default function Community() {
           </div>
           <div className="min-w-0">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 1.1, ease: EASE }}>
-              <ZoomPhoto src={IMG.hero} alt="Young people in Accra, smiling, phones in hand" eager className="aspect-[4/4.6] w-full" />
+              <ZoomPhoto src={IMG.community} alt="A young woman reading a study sheet, others working behind her" eager className="aspect-[4/4.6] w-full" />
             </motion.div>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function Community() {
             ))}
           </ol>
         </Reveal>
-        <Reveal delay={0.08}><Img src={['/images/community-picked.jpg', GIG_COVERS.focus_group]} alt="A small group discussion" className="aspect-[4/3.4] w-full rounded-[28px]" /></Reveal>
+        <Reveal delay={0.08}><Img src={['/images/community-picked.jpg', GIG_COVERS.focus_group]} alt="A young woman listening in a small group" className="aspect-[4/3.4] w-full rounded-[28px]" /></Reveal>
       </section>
 
       {/* verification + why it's worth it */}

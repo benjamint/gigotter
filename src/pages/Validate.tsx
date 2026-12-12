@@ -72,7 +72,7 @@ export default function Validate() {
           </div>
           <div className="relative min-w-0 pb-6">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 1.1, ease: EASE }}>
-              <ZoomPhoto src={IMG.teamReview} alt="Three people reviewing results together" eager className="aspect-[4/4.4] w-full" />
+              <ZoomPhoto src={IMG.teamTable} alt="A team working through an idea at a table" eager className="aspect-[4/4.4] w-full" />
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease: EASE }}
               className="absolute bottom-0 left-3 w-[min(310px,84%)] motion-safe:animate-float rounded-[22px] border border-line bg-white p-4 shadow-[0_18px_50px_-24px_rgba(16,41,31,.35)] md:-left-5">

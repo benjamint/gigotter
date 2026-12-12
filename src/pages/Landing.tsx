@@ -60,7 +60,7 @@ export default function Landing() {
             ]}
             cta={['/business#brief', 'Start a project']} />
           <Side tone="bg-[#d6e4d9]" tag="For earners" title="Paid work that fits your day." delay={0.06}
-            img={IMG.step2} alt="Talking with a shop owner"
+            img={IMG.streetChat} alt="Young people going over a job sheet outdoors"
             points={['Get checked once', 'Pick a job', 'Get paid to MoMo']}
             links={[['/community', 'Who can join', 'Students and adults 18+ in Ghana']]}
             cta={[earn, 'Find paid work']} />

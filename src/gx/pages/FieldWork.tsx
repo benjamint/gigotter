@@ -1,9 +1,10 @@
+import { PeopleStrip } from '../../components/People'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { BriefPreset } from '../../components/BriefForm'
 import type { GigType } from '../../lib/types'
 import BriefSection from '../Brief'
-import { Arrow, Count, FaqSection, IconRows, Strip, Tiers, toBrief } from '../kit'
+import { Arrow, Count, FaqSection, IconRows, Tiers, toBrief } from '../kit'
 
 const BRIEF_TICKS = ['A plan, and what counts as finished work', "A price per job and a total that won't go up", 'A timeline we stick to']
 const BRIEF_TEXT = "Share what you have. We'll call or WhatsApp you within 1 working day with a plan and a price. Nothing is final until you say go."
@@ -15,7 +16,7 @@ export default function FieldWork() {
   return (
     <div>
       <section className="phc"><div className="wrap"><div className="eb">Field work</div><h1>Work done on the ground. <em>Pay only for results.</em></h1><p className="lede">Our checked people sign up your customers, run your surveys and visit shops and markets. You get a photo and location for each job, and only pay for work that passes our check.</p><div className="acts"><button type="button" className="xb solid" onClick={toBrief}>Tell us what you need<Arrow /></button><Link to="/pricing" className="xb ghost">See pricing</Link></div></div>
-        <div className="ibw rv"><Strip set="field" label="Photos of field agents at work" /></div></section>
+        <div className="ibw rv"><PeopleStrip label="People you can reach. Tap a person to see what you could ask them." /></div></section>
 
       <section className="sec tight"><div className="wrap"><div className="live rv"><span className="tag">Price check · Example</span><div className="lbar"><div><span>Pharmacies visited</span><b>41 of 50</b></div><i style={{ '--w': '82%' } as React.CSSProperties} /></div><div className="lnum"><strong><Count v="38" /></strong><span>approved, with a photo and location each</span></div></div></div></section>
 

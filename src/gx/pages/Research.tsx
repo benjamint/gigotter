@@ -1,9 +1,10 @@
+import { PeopleStrip, peopleFor } from '../../components/People'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import type { BriefPreset } from '../../components/BriefForm'
 import { METHODS, METHOD_GROUPS, methodBySlug, type Method, type MethodGroup } from '../../lib/methods'
 import BriefSection from '../Brief'
-import { Arrow, Ill, ResearchHow, Strip, toBrief } from '../kit'
+import { Arrow, Ill, ResearchHow, toBrief } from '../kit'
 
 /** The design's drawing and longer intro line for each method (the rest of the copy comes from lib/methods). */
 const GX: Record<string, { ill: string; sub: string }> = {
@@ -30,7 +31,7 @@ export default function Research() {
   return (
     <div>
       <section className="phc"><div className="wrap"><div className="eb">Research</div><h1>Research with real people <em>across Ghana.</em></h1><p className="lede">Interviews, usability tests, concept tests, surveys and pricing studies with the exact people you need. We find them, check them, run it and send you the results.</p><div className="acts"><button type="button" className="xb solid" onClick={toBrief}>Plan a study<Arrow /></button><button type="button" className="xb ghost" onClick={() => document.getElementById('rmethods')?.scrollIntoView({ behavior: 'smooth' })}>See methods</button></div><p className="note">Everyone is checked with an ID and a selfie.</p></div>
-        <div className="ibw rv"><Strip set="research" label="Photos of research sessions" /></div></section>
+        <div className="ibw rv"><PeopleStrip label="People you can hear from. Tap a person to see what you could ask them." /></div></section>
       <section className="sec tight" id="rmethods"><div className="wrap">
         <div className="head rv"><div><div className="eb">Methods</div><h2>Pick how you<br />want to learn.</h2></div><p>Not sure which? Tell us what you want to find out and we'll suggest the right mix.</p></div>
         {(Object.keys(METHOD_GROUPS) as MethodGroup[]).map((g) => (
@@ -57,7 +58,7 @@ export function ResearchMethod() {
   return (
     <div key={m.slug}>
       <section className="phc"><div className="wrap"><div className="eb"><Link to="/research">Research</Link>&nbsp;· {METHOD_GROUPS[m.group].label}</div><h1>{m.h1}</h1><p className="lede">{gx?.sub ?? m.sub}</p><div className="acts"><button type="button" className="xb solid" onClick={plan}>Plan a study<Arrow /></button><Link to="/research" className="xb ghost">All methods</Link></div></div>
-        <div className="ibw"><Strip set={`m-${m.slug}`} label={`Photos of ${m.name.toLowerCase()} sessions`} /></div></section>
+        <div className="ibw"><PeopleStrip key={m.slug} items={peopleFor(m.slug)} label="People often picked for this method. Tap a person to see what you could ask them." /></div></section>
       <section className="sec tight"><div className="wrap">
         <div className="head rv"><h2 style={{ maxWidth: '820px' }}>{m.why}</h2></div>
         <div className="grid4">{m.types.map(([h, p]) => <div className="box rv" key={h}><h3>{h}</h3><p>{p}</p></div>)}</div>

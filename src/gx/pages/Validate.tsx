@@ -1,9 +1,10 @@
+import { PeopleStrip } from '../../components/People'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import type { BriefPreset } from '../../components/BriefForm'
 import type { GigType } from '../../lib/types'
 import BriefSection from '../Brief'
-import { Arrow, Count, FaqSection, Ill, Strip, photo, toBrief } from '../kit'
+import { Arrow, Count, FaqSection, Ill, photo, toBrief } from '../kit'
 
 /** "Who it's for" tabs: an example brief for each kind of customer. */
 const FOR: { tab: string; who: string; icon: string; q: string; kind: string; type: GigType; meta: string; img: string }[] = [
@@ -56,7 +57,7 @@ export default function Validate() {
   return (
     <div>
       <section className="phc"><div className="wrap"><div className="eb">Idea validation</div><h1>Know if your idea works <em>before you build it.</em></h1><p className="lede">Tell us who you want to hear from, like Gen Z who stream music in Accra, and what you need to learn. We find the right people, run the session and send you the recordings and results.</p><div className="acts"><button type="button" className="xb solid" onClick={toBrief}>Tell us what to test<Arrow /></button><button type="button" className="xb ghost" onClick={() => document.getElementById('methods')?.scrollIntoView({ behavior: 'smooth' })}>What we run</button></div></div>
-        <div className="ibw rv"><Strip set="validate" label="Photos of focus groups, workshops and interviews" /></div></section>
+        <div className="ibw rv"><PeopleStrip label="People you can test your idea with. Tap a person to see what you could ask them." /></div></section>
 
       <section className="sec tight"><div className="wrap">
         <div className="head rv"><div><div className="eb">Who it's for</div><h2>Whatever you're building,<br />we find who to ask.</h2></div><p>Pick the one that sounds like you to see the kind of brief we run.</p></div>

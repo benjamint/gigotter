@@ -23,7 +23,11 @@
 .gx .xb:disabled{cursor:default}
 /* our clickable people carousel on Community, in the strip-card look */
 .gx .pcard{width:12rem;height:16rem;border:0;padding:0;cursor:pointer;font:inherit}
-.gx .pcard .sveil{opacity:1;background:linear-gradient(to top,rgba(10,20,14,.8),rgba(10,20,14,.25) 40%,transparent 65%)}
-.gx .pcard .sveil small{translate:0}
 @media(max-width:820px){.gx .pcard{width:10.5rem;height:14rem}}
 .gx .seg button[aria-checked=true]{background:var(--green);color:#F3F5EE}
+
+/* People photos in the strips and carousel: plain background first, real photo on hover */
+.gx .pstrip{border:0;padding:0;cursor:pointer;font:inherit}
+.gx .pstrip img,.gx .pcard img{transition:scale .76s cubic-bezier(.22,1,.36,1),opacity .5s}
+.gx .pstrip:hover img,.gx .pstrip:focus-visible img,.gx .pcard:hover img,.gx .pcard:focus-visible img{scale:1.05}
+.gx .pstrip .sbadge img,.gx .pcard .sbadge img{scale:1}

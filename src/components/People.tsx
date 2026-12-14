@@ -64,6 +64,42 @@ export default function People({ mode = 'business', items = PERSONAS, gx = false
   )
 }
 
+/** Order people so those often picked for a research method come first. */
+export function peopleFor(slug?: string) {
+  const fit = slug ? PERSONAS.filter((p) => p.goodFor.some((g) => g.to.endsWith('/' + slug))) : []
+  return fit.length ? [...fit, ...PERSONAS.filter((p) => !fit.includes(p))] : PERSONAS
+}
+
+/**
+ * The redesign's single-row photo strip, using our people photos: plain background until hover,
+ * then the real photo with the name and line. Click opens the same profile as the carousel.
+ */
+export function PeopleStrip({ mode = 'business', items = PERSONAS, className = 'strip md', id, label }: { mode?: 'business' | 'earn'; items?: Persona[]; className?: string; id?: string; label: string }) {
+  const [open, setOpen] = useState<Persona | null>(null)
+  const card = (p: Persona, dup: boolean, i: number) => (
+    <li className="sitem" key={`${dup ? 'd' : 'o'}${i}`} aria-hidden={dup || undefined}>
+      <button type="button" className="scard pstrip group" tabIndex={dup ? -1 : undefined} onClick={() => setOpen(p)} aria-label={dup ? undefined : `${p.role}: ${p.line}`}>
+        <Portrait p={p} className="absolute inset-0" />
+        <Plain p={p} />
+        <i className="sbadge" aria-hidden="true"><img src="/logo-otter.png" alt="" style={{ position: 'static', width: '16px', height: 'auto' }} /></i>
+        <span className="sveil"><b>{p.role}</b><small>{p.line}</small><em aria-hidden="true"><ArrowRight style={{ width: 14, height: 14, transform: 'rotate(-45deg)' }} /></em></span>
+      </button>
+    </li>
+  )
+  return (
+    <>
+      <div className={className} id={id} aria-label={label}>
+        <div className="sview">
+          <ul className="strack" style={{ animationDuration: `${items.length * 8}s` }}>
+            {items.map((p, i) => card(p, false, i))}{items.map((p, i) => card(p, true, i))}
+          </ul>
+        </div>
+      </div>
+      {createPortal(<AnimatePresence>{open && <Profile p={open} mode={mode} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
+    </>
+  )
+}
+
 /** Plain-background version on top; fades away on hover or keyboard focus to show the real scene. Hidden if the file isn't there. */
 function Plain({ p }: { p: Persona }) {
   const [ok, setOk] = useState(true)

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import People from '../../components/People'
+import People, { PeopleStrip } from '../../components/People'
 import { listListings } from '../../lib/api'
 import { isOpen } from '../../lib/format'
 import { useAsync } from '../../lib/session'
-import { Arrow, FaqSection, GigTile, Ill, Strip, photo } from '../kit'
+import { Arrow, FaqSection, GigTile, Ill, photo } from '../kit'
 
 /* Panel figures from the design. They are marked "Sample figures" on the page until we swap in real numbers. */
 const NUMS: [string, string][] = [['10,000+', 'verified members'], ['40+', 'universities and colleges'], ['24h', 'to check submitted work'], ['₵480K+', 'paid out to MoMo']]
@@ -51,7 +51,7 @@ export default function Community() {
   return (
     <div>
       <section className="phc"><div className="wrap"><div className="eb">Our community</div><h1>Real people across Ghana. <em>Get paid for being you.</em></h1><p className="lede">Students, workers, traders, parents and professionals earn money sharing their opinions and doing small jobs for real businesses. Paid to your MoMo.</p><div className="acts"><Link to="/signup?type=general" className="xb solid">Sign up free<Arrow /></Link><Link to="/signup" className="xb ghost">I'm a student</Link></div><p className="note">Free to join · 10 welcome points when you're verified</p></div>
-        <div className="ibw rv"><Strip set="community" label="Photos of Gigotter community members" /></div></section>
+        <div className="ibw rv"><PeopleStrip mode="earn" label="People on Gigotter. Tap a person to see gigs that fit." /></div></section>
 
       <section className="sec"><div className="wrap">
         <div className="chead rv"><div className="eb">By the numbers</div><h2>A panel we recruit<br />and check ourselves.</h2><p>Every member shows an ID and a matching selfie before they take part. <span className="sample">Sample figures</span></p></div>

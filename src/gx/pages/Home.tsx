@@ -1,10 +1,11 @@
+import { PeopleStrip } from '../../components/People'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { listListings, listRewardItems, listTestimonials } from '../../lib/api'
 import { isOpen } from '../../lib/format'
 import { useAsync } from '../../lib/session'
 import type { RewardItem } from '../../lib/types'
-import { Arrow, FaqSection, GigTile, Ill, Quotes, Strip, photo } from '../kit'
+import { Arrow, FaqSection, GigTile, Ill, Quotes, photo } from '../kit'
 
 type Mode = 'biz' | 'earn'
 const MODES: Record<Mode, { h: [string, string]; s: string }> = {
@@ -65,7 +66,7 @@ export default function Home() {
               : <><Link className="xb solid" to="/gigs">Find paid work<Arrow /></Link><Link className="xb ghost" to="/signup">Sign up free</Link></>}
           </div>
         </div>
-        <Strip key={mode} set={mode} className={sw('strip md in6')} id="hstrip" label="What Gigotter people do. Hover a card for details." />
+        <PeopleStrip key={mode} mode={mode === 'earn' ? 'earn' : 'business'} className={sw('strip md in6')} id="hstrip" label="People on Gigotter. Hover a card for details, tap to see more." />
       </section>
 
       {mode === 'biz' ? (

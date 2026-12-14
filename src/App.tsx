@@ -1,19 +1,18 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Route, Routes, useLocation } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import Layout from './components/Layout'
 import Admin from './pages/admin/Admin'
 import GigResponses from './pages/admin/GigResponses'
 import AuthPage from './pages/Auth'
 import ResetPassword from './pages/ResetPassword'
-import Brief from './pages/Brief'
-import Business from './pages/Business'
-import Validate from './pages/Validate'
-import Research, { ResearchMethod } from './pages/Research'
-import Community from './pages/Community'
-import CaseStudies, { CaseStudyPage } from './pages/CaseStudies'
-import GigDetail from './pages/GigDetail'
-import Gigs from './pages/Gigs'
-import Landing from './pages/Landing'
+import FieldWork, { Pricing } from './gx/pages/FieldWork'
+import Validate from './gx/pages/Validate'
+import Research, { ResearchMethod } from './gx/pages/Research'
+import Community from './gx/pages/Community'
+import CaseStudies, { CaseStudyPage } from './gx/pages/CaseStudies'
+import GigDetail from './gx/pages/GigDetail'
+import Gigs from './gx/pages/Gigs'
+import Home from './gx/pages/Home'
 import Scan from './pages/Scan'
 import Me from './pages/Me'
 import Rewards from './pages/Rewards'
@@ -29,6 +28,12 @@ const Page = ({ children }: { children: React.ReactNode }) => (
   <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>{children}</motion.div>
 )
 
+/** Old /business links keep their #brief / #pricing anchor. */
+function ToFieldWork() {
+  const { hash, search } = useLocation()
+  return <Navigate replace to={`/field-work${search}${hash}`} />
+}
+
 export default function App() {
   const loc = useLocation()
   useTrackViews()
@@ -37,7 +42,8 @@ export default function App() {
       <Routes location={loc} key={loc.pathname}>
         <Route path="s/:code" element={<Scan />} />
         <Route element={<Layout />}>
-          <Route index element={<Page><Landing /></Page>} />
+          <Route index element={<Page><Home /></Page>} />
+          <Route path="earn" element={<Page><Home /></Page>} />
           <Route path="gigs" element={<Page><Gigs /></Page>} />
           <Route path="gigs/:id" element={<Page><GigDetail /></Page>} />
           <Route path="signup" element={<Page><AuthPage mode="signup" /></Page>} />
@@ -47,8 +53,10 @@ export default function App() {
           <Route path="me" element={<Page><Me /></Page>} />
           <Route path="rewards" element={<Page><Rewards /></Page>} />
           <Route path="me/gig/:claimId" element={<Page><MyGig /></Page>} />
-          <Route path="brief" element={<Page><Brief /></Page>} />
-          <Route path="business" element={<Page><Business /></Page>} />
+          <Route path="brief" element={<Navigate replace to="/field-work#brief" />} />
+          <Route path="business" element={<ToFieldWork />} />
+          <Route path="field-work" element={<Page><FieldWork /></Page>} />
+          <Route path="pricing" element={<Page><Pricing /></Page>} />
           <Route path="validate" element={<Page><Validate /></Page>} />
           <Route path="research" element={<Page><Research /></Page>} />
           <Route path="research/:slug" element={<Page><ResearchMethod /></Page>} />

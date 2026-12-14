@@ -7,15 +7,10 @@ import { checkDoc, cooldownLeft, fileSize, friendlyError, startCooldown } from '
 import { GIG_TYPES, type GigType } from '../lib/types'
 
 /** Something on the page (a goal card or a pricing package) can preselect the kind of work or note the package. */
-export interface BriefPreset { work_type?: GigType; package?: string; n: number }
+export interface BriefPreset { work_type?: GigType; package?: string; need?: string; n: number }
 
-/** The business brief form (sends to the Briefs inbox in admin). */
-export default function BriefForm({ preset, tag, placeholder = 'e.g. Get 100 market traders in Makola to try our POS app' }: {
-  preset?: BriefPreset
-  /** Added in front of the brief so the Briefs inbox shows where it came from, e.g. "Idea validation". */
-  tag?: string
-  placeholder?: string
-}) {
+/** The brief form's state and sending logic, shared by the classic card and the redesign's form. */
+export function useBriefForm({ preset, tag }: { preset?: BriefPreset; tag?: string }) {
   const toast = useToast()
   const [f, setF] = useState({ name: '', email: '', phone: '', company: '', need: '', budget: '', deadline: '', location: '', work_type: '' })
   const [files, setFiles] = useState<File[]>([])
@@ -29,7 +24,6 @@ export default function BriefForm({ preset, tag, placeholder = 'e.g. Get 100 mar
   const [trap, setTrap] = useState('') // hidden field: real people never fill it in
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
-  const cardRef = useScrollIntoViewOn<HTMLDivElement>([done])
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value })
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -50,10 +44,21 @@ export default function BriefForm({ preset, tag, placeholder = 'e.g. Get 100 mar
     setF((cur) => ({
       ...cur,
       work_type: preset.work_type ?? cur.work_type,
-      need: preset.package && !cur.need.trim() ? `Package: ${preset.package}\n\n` : cur.need,
+      need: preset.need ?? (preset.package && !cur.need.trim() ? `Package: ${preset.package}\n\n` : cur.need),
     }))
   }, [preset?.n]) // eslint-disable-line react-hooks/exhaustive-deps
+  return { f, setF, set, files, setFiles, failed, picker, addFiles, trap, setTrap, busy, done, submit }
+}
 
+/** The business brief form (sends to the Briefs inbox in admin). */
+export default function BriefForm({ preset, tag, placeholder = 'e.g. Get 100 market traders in Makola to try our POS app' }: {
+  preset?: BriefPreset
+  /** Added in front of the brief so the Briefs inbox shows where it came from, e.g. "Idea validation". */
+  tag?: string
+  placeholder?: string
+}) {
+  const { f, setF, set, files, setFiles, failed, picker, addFiles, trap, setTrap, busy, done, submit } = useBriefForm({ preset, tag })
+  const cardRef = useScrollIntoViewOn<HTMLDivElement>([done])
   return (
   <div ref={cardRef} className="card p-6 md:p-8">
     {done ? (

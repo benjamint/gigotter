@@ -1,10 +1,5 @@
-import { motion } from 'framer-motion'
-import { ArrowRight, Eye, EyeOff, KeyRound, MailCheck } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Logo } from '../components/Layout'
-import Photo from '../components/Photo'
-import { IMG } from '../lib/images'
 import { Spinner, useToast } from '../components/ui'
 import Captcha, { CAPTCHA_ON } from '../components/Captcha'
 import { DEMO, auth } from '../lib/api'
@@ -99,93 +94,75 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   }
 
   if (check) return (
-    <Shell>
-      <div className="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-600"><MailCheck className="h-5 w-5" /></div>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tightest">Check your inbox</h1>
-      <p className="mt-2 text-ink-muted">We sent a link to <b>{f.email}</b>. Tap it to confirm your email. It can take a minute, so check spam too.</p>
-      <div className="mt-6"><Captcha onToken={setCaptcha} resetKey={captchaKey} /></div>
-      <button onClick={resend} disabled={busy || resendWait > 0} className="btn-ghost mt-4 w-full">
-        {busy ? <Spinner /> : resendWait ? `Resend email in ${resendWait}s` : 'Resend email'}
-      </button>
+    <Shell signup={signup}>
+      <h1>Check your inbox</h1>
+      <p className="lede">We sent a link to <b>{f.email}</b>. Tap it to confirm your email. It can take a minute, so check spam too.</p>
+      <div style={{ display: 'grid', gap: '14px' }}>
+        <Captcha onToken={setCaptcha} resetKey={captchaKey} />
+        <button type="button" onClick={resend} disabled={busy || resendWait > 0} className="xb ghost">
+          {busy ? <Spinner /> : resendWait ? `Resend email in ${resendWait}s` : 'Resend email'}
+        </button>
+      </div>
     </Shell>
   )
 
   if (forgot) return (
-    <Shell>
-      <div className="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-600"><KeyRound className="h-5 w-5" /></div>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tightest">Reset your <span className="em text-brand-600">password</span></h1>
-      <p className="mt-2 text-ink-muted">Enter your email and we’ll send you a link to choose a new password.</p>
-      <form onSubmit={sendReset} className="mt-8 space-y-4">
-        <div><label className="label">Email</label>
-          <input className="input" type="email" required maxLength={200} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} autoComplete="email" /></div>
+    <Shell signup={false}>
+      <h1>Reset your password</h1>
+      <p className="lede">Enter your email and we’ll send you a link to choose a new password.</p>
+      <form onSubmit={sendReset}>
+        <label>Email<input type="email" required maxLength={200} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} autoComplete="email" placeholder="you@email.com" /></label>
         <Captcha onToken={setCaptcha} resetKey={captchaKey} />
-        <button className="btn-primary w-full py-3.5" disabled={busy || resetWait > 0}>
-          {busy ? <Spinner /> : resetWait ? `Link sent — resend in ${resetWait}s` : <>Send reset link <ArrowRight className="h-4 w-4" /></>}
+        <button className="xb solid" type="submit" disabled={busy || resetWait > 0}>
+          {busy ? <Spinner /> : resetWait ? `Link sent — resend in ${resetWait}s` : 'Send reset link'}
         </button>
       </form>
-      <button onClick={() => setForgot(false)} className="mt-6 w-full text-center text-sm text-ink-muted hover:text-ink">Back to log in</button>
+      <p className="alt"><button type="button" onClick={() => setForgot(false)} style={{ border: 0, background: 'none', cursor: 'pointer', font: 'inherit', color: 'var(--green)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Back to log in</button></p>
     </Shell>
   )
 
   return (
-    <Shell>
-      <h1 className="text-3xl font-semibold tracking-tightest md:text-4xl">{signup ? <>Create your <span className="em text-brand-600">account</span></> : <>Welcome <span className="em text-brand-600">back</span></>}</h1>
-      <p className="mt-2 text-ink-muted">{signup ? 'Free to join. Next, we’ll check your ID.' : 'Log in to see your gigs and earnings.'}</p>
-      <form onSubmit={submit} className="mt-8 space-y-4">
-        {signup && (
-          <div role="radiogroup" aria-label="Account type" className="grid grid-cols-2 gap-1 rounded-2xl bg-sand p-1">
-            {([['student', 'I’m a student'], ['general', 'I’m not a student']] as const).map(([k, l]) => (
-              <button type="button" role="radio" aria-checked={acct === k} key={k} onClick={() => setAcct(k)}
-                className={`rounded-xl px-3 py-2.5 text-sm font-medium transition ${acct === k ? 'bg-white text-ink shadow-soft' : 'text-ink-muted hover:text-ink'}`}>{l}</button>
-            ))}
-          </div>
-        )}
-        {signup && acct === 'general' && <p className="-mt-1 text-xs leading-relaxed text-ink-muted">You can join gigs that are open to everyone or to non-students. You’ll verify with your Ghana Card and a selfie.</p>}
-        {signup && (
-          <div><label className="label">Full name <span className="font-normal text-ink-muted">(as on your ID)</span></label>
-            <input className="input" required maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Abena Owusu" autoComplete="name" /></div>
-        )}
-        <div><label className="label">Email</label>
-          <input className="input" type="email" required maxLength={200} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder={signup && acct === 'student' ? 'you@st.ug.edu.gh' : 'you@email.com'} autoComplete="email" /></div>
-        <div><label className="label">Password</label>
-          <div className="relative">
-            <input className="input pr-12" type={show ? 'text' : 'password'} required minLength={8} maxLength={72} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder={signup ? '8+ characters, letters and numbers' : 'Your password'} autoComplete={signup ? 'new-password' : 'current-password'} />
-            <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted" aria-label="Toggle password">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button>
-          </div>
+    <Shell signup={signup}>
+      <h1>{signup ? 'Create your account' : 'Welcome back'}</h1>
+      <p className="lede">{signup ? 'Free to join. Next, we’ll check your ID.' : 'Log in to see your gigs and earnings.'}</p>
+      {signup && (
+        <div className="seg" role="radiogroup" aria-label="Account type">
+          {([['student', 'I\'m a student'], ['general', 'I\'m not a student']] as const).map(([k, l]) => (
+            <button type="button" role="radio" aria-checked={acct === k} key={k} onClick={() => setAcct(k)}>{l}</button>
+          ))}
         </div>
-        <Captcha onToken={setCaptcha} resetKey={captchaKey} />
-        <button className="btn-primary w-full py-3.5" disabled={busy || (!signup && loginWait > 0)}>
-          {busy ? <Spinner /> : !signup && loginWait ? `Try again in ${loginWait}s` : <>{signup ? 'Create account' : 'Log in'}<ArrowRight className="h-4 w-4" /></>}
-        </button>
-      </form>
-      {!signup && !DEMO && (
-        <button onClick={() => { setForgot(true); freshCaptcha() }} className="mt-4 w-full text-center text-sm text-ink-muted hover:text-ink">Forgot password?</button>
       )}
-      <p className="mt-8 text-center text-sm text-ink-muted">
-        {signup ? <>Already have an account? <Link to={`/login${nextQs}`} className="font-medium text-ink underline underline-offset-2">Log in</Link></>
-          : <>New here? <Link to={`/signup${nextQs}`} className="font-medium text-ink underline underline-offset-2">Start earning</Link></>}
+      {signup && acct === 'general' && <p className="small" style={{ margin: '4px 0 12px' }}>You can join gigs that are open to everyone or to non-students. You’ll verify with your Ghana Card and a selfie.</p>}
+      <form onSubmit={submit}>
+        {signup && <label>Full name (as on your ID)<input required maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Abena Owusu" autoComplete="name" /></label>}
+        <label>Email<input type="email" required maxLength={200} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder={signup && acct === 'student' ? 'you@st.ug.edu.gh' : 'you@email.com'} autoComplete="email" /></label>
+        <label>Password<span className="pw"><input type={show ? 'text' : 'password'} required minLength={8} maxLength={72} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder={signup ? '8+ characters, letters and numbers' : 'Your password'} autoComplete={signup ? 'new-password' : 'current-password'} /><button type="button" className="eye" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? 'Hide' : 'Show'}</button></span></label>
+        <Captcha onToken={setCaptcha} resetKey={captchaKey} />
+        <button className="xb solid" type="submit" disabled={busy || (!signup && loginWait > 0)}>
+          {busy ? <Spinner /> : !signup && loginWait ? `Try again in ${loginWait}s` : signup ? 'Create account' : 'Log in'}
+        </button>
+        {signup && <p className="small">By signing up you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>, including verifying your identity.</p>}
+        {!signup && !DEMO && <p className="small"><a href="#forgot" onClick={(e) => { e.preventDefault(); setForgot(true); freshCaptcha() }}>Forgot password?</a></p>}
+      </form>
+      <p className="alt">
+        {signup ? <>Already have an account? <Link to={`/login${nextQs}`}>Log in</Link></>
+          : <>New here? <Link to={`/signup${nextQs}`}>Start earning</Link></>}
       </p>
-      {signup && <p className="mt-4 text-center text-xs leading-relaxed text-ink-muted">By signing up you agree to our <Link to="/terms" className="underline underline-offset-2 hover:text-ink">Terms</Link> and <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">Privacy Policy</Link>, including verifying your identity.</p>}
     </Shell>
   )
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+/** The redesign's sign-up / log-in layout: form on the left, a photo on the right (hidden on phones). */
+function Shell({ signup, children }: { signup: boolean; children: React.ReactNode }) {
   return (
-    <div className="container-x grid min-h-[calc(100vh-4rem)] gap-10 py-10 lg:grid-cols-2 lg:items-stretch">
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ease: [0.22, 1, 0.36, 1], duration: 0.7 }} className="flex items-center justify-center">
-        <div className="w-full max-w-sm">
-          <Logo className="mb-10" />
-          {children}
-        </div>
-      </motion.div>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="relative hidden overflow-hidden rounded-4xl lg:block">
-        <Photo src={IMG.auth} alt="Students on campus" label="auth.jpg" tone="dark" className="absolute inset-0" />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-10 text-white">
-          <p className="font-display text-4xl font-semibold leading-tight tracking-tight">Real work. Real businesses.<br />Paid to your mobile money.</p>
-          <p className="mt-4 text-sm text-white/70">Checked people across Ghana</p>
-        </div>
-      </motion.div>
-    </div>
+    <section className="auth">
+      <div className="fm"><div>{children}</div></div>
+      <aside>
+        {signup
+          ? <img src="/images/photos/team-review.jpg" alt="Three young people reviewing printouts at a table" />
+          : <img src="/images/methods/discovery-research.jpg" alt="Colleagues talking in a hallway" />}
+        <div><h2>Real work. Real businesses.</h2><p>Paid to your mobile money. Checked people across Ghana.</p></div>
+      </aside>
+    </section>
   )
 }

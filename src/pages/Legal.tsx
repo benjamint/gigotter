@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import type { ReactNode } from 'react'
 
@@ -8,40 +7,35 @@ const CONTACT = 'hello@gigotter.com'
 type Section = { id: string; title: string; body: ReactNode }
 
 function LegalPage({ eyebrow, title, intro, sections }: { eyebrow: string; title: string; intro: ReactNode; sections: Section[] }) {
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   return (
-    <div className="container-x py-14">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="max-w-3xl">
-        <div className="eyebrow">{eyebrow}</div>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tightest md:text-5xl">{title}</h1>
-        <p className="mt-3 text-sm text-ink-muted">Last updated {UPDATED}</p>
-        <div className="mt-6 text-lg leading-relaxed text-ink-soft">{intro}</div>
-      </motion.div>
-      <div className="mt-12 grid gap-12 lg:grid-cols-[220px_1fr]">
-        <nav className="hidden lg:block">
-          <div className="sticky top-24 space-y-2 text-sm">
-            {sections.map((s, i) => (
-              <a key={s.id} href={`#${s.id}`} className="block text-ink-muted hover:text-ink">{i + 1}. {s.title}</a>
-            ))}
-          </div>
-        </nav>
-        <div className="max-w-3xl space-y-12">
+    <div>
+      <section className="ph" style={{ paddingBottom: '40px' }}><div className="wrap" style={{ gridTemplateColumns: 'minmax(0,1fr)' }}><div><div className="eb">{eyebrow}</div><h1>{title}</h1><p className="lede">Last updated {UPDATED}</p></div></div></section>
+      <section className="sec tight"><div className="wrap legal">
+        <nav aria-label="Sections">
           {sections.map((s, i) => (
-            <section key={s.id} id={s.id} className="scroll-mt-24">
-              <h2 className="text-xl font-semibold tracking-tight">{i + 1}. {s.title}</h2>
-              <div className="legal mt-4 space-y-4 leading-relaxed text-ink-soft">{s.body}</div>
-            </section>
+            <button key={s.id} type="button" onClick={() => go(s.id)} style={{ all: 'unset', cursor: 'pointer', padding: '7px 12px', borderRadius: '10px', color: 'var(--mute)' }}>{i + 1}. {s.title}</button>
           ))}
-          <p className="border-t border-line pt-8 text-sm text-ink-muted">
-            Questions? Email <a href={`mailto:${CONTACT}`} className="font-medium text-ink underline underline-offset-2">{CONTACT}</a>.
+        </nav>
+        <article>
+          <div className="intro">{intro}</div>
+          {sections.map((s, i) => (
+            <div key={s.id}>
+              <h2 id={s.id}>{i + 1}. {s.title}</h2>
+              {s.body}
+            </div>
+          ))}
+          <p style={{ borderTop: '1px solid var(--line)', paddingTop: '24px', marginTop: '40px' }}>
+            Questions? Email <a href={`mailto:${CONTACT}`} className="lnk">{CONTACT}</a>.
           </p>
-        </div>
-      </div>
+        </article>
+      </div></section>
     </div>
   )
 }
 
 const UL = ({ items }: { items: ReactNode[] }) => (
-  <ul className="list-disc space-y-2 pl-5 marker:text-ink-muted">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+  <ul>{items.map((x, i) => <li key={i}>{x}</li>)}</ul>
 )
 
 // ───────────────────────────── PRIVACY ─────────────────────────────
@@ -160,7 +154,7 @@ export function Terms() {
     <LegalPage
       eyebrow="Legal"
       title="Terms of Use"
-      intro={<>These terms are the agreement between you and Gigotter when you use gigotter.com. Please read them — by creating an account or sending us a brief, you agree to them. Our <Link to="/privacy" className="font-medium text-ink underline underline-offset-2">Privacy Policy</Link> explains how we handle your information.</>}
+      intro={<>These terms are the agreement between you and Gigotter when you use gigotter.com. Please read them — by creating an account or sending us a brief, you agree to them. Our <Link to="/privacy" className="lnk">Privacy Policy</Link> explains how we handle your information.</>}
       sections={[
         {
           id: 'service', title: 'What Gigotter is',

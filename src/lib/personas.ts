@@ -31,7 +31,7 @@ const dr = { label: 'Discovery research', to: '/research/discovery-research' }
 const ad = { label: 'Ad and creative tests', to: '/research/creative-concept-testing' }
 const pr = { label: 'Pricing research', to: '/research/pricing-conjoint' }
 const fg = { label: 'Focus groups', to: '/validate' }
-const fw = { label: 'Field work', to: '/business' }
+const fw = { label: 'Field work', to: '/field-work' }
 
 export const PERSONAS: Persona[] = [
   { slug: 'student', tone: '#CAD6C7', role: 'University student', line: 'Young, online, on a budget.', fallback: '/images/hero.jpg',

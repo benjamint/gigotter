@@ -27,26 +27,33 @@ function Portrait({ p, className = '' }: { p: Persona; className?: string }) {
  * Rolling row of people. Hover or focus pauses it; click opens a short profile.
  * `mode` decides what the profile leads with: what a business can learn, or what a member can earn.
  */
-export default function People({ mode = 'business', items = PERSONAS }: { mode?: 'business' | 'earn'; items?: Persona[] }) {
+export default function People({ mode = 'business', items = PERSONAS, gx = false }: { mode?: 'business' | 'earn'; items?: Persona[]; /** the redesign's card look */ gx?: boolean }) {
   const reduce = useReducedMotion()
   const [open, setOpen] = useState<Persona | null>(null)
   const half = Math.ceil(items.length / 2)
   const rows = [items.slice(0, half), items.slice(half)]
   return (
     <>
-      <div className="group/rows grid gap-4 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
+      <div className={`group/rows grid ${gx ? 'gap-1' : 'gap-4'} overflow-hidden ${gx ? '' : '[mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]'}`}>
         {rows.map((row, r) => (
-          <div key={r} className={reduce ? 'flex gap-4 overflow-x-auto px-4 pb-2' : 'flex w-max gap-4 animate-marquee group-hover/rows:[animation-play-state:paused] group-focus-within/rows:[animation-play-state:paused]'}
+          <div key={r} className={reduce ? `flex ${gx ? 'gap-1' : 'gap-4'} overflow-x-auto px-4 pb-2` : `flex w-max ${gx ? 'gap-1' : 'gap-4'} animate-marquee group-hover/rows:[animation-play-state:paused] group-focus-within/rows:[animation-play-state:paused]`}
             style={reduce ? undefined : ({ '--d': `${row.length * 6}s`, animationDirection: r ? 'reverse' : 'normal' } as React.CSSProperties)}>
             {(reduce ? row : [...row, ...row]).map((p, k) => (
               <button key={`${p.slug}-${k}`} type="button" onClick={() => setOpen(p)} aria-hidden={k >= row.length ? true : undefined} tabIndex={k >= row.length ? -1 : 0}
-                className="group relative h-[260px] w-[200px] shrink-0 overflow-hidden rounded-[22px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 md:h-[300px] md:w-[230px]">
+                className={gx ? 'scard pcard group shrink-0' : 'group relative h-[260px] w-[200px] shrink-0 overflow-hidden rounded-[22px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 md:h-[300px] md:w-[230px]'}>
                 <Portrait p={p} className="absolute inset-0 transition-transform duration-700 group-hover:scale-105" />
                 <Plain p={p} />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-4 pt-14 text-white">
-                  <b className="block font-display text-[17px] font-semibold leading-tight tracking-[-0.01em]">{p.role}</b>
-                  <span className="mt-0.5 block text-[13px] text-white/75">{p.line}</span>
-                </span>
+                {gx ? (
+                  <>
+                    <i className="sbadge" aria-hidden="true"><img src="/logo-otter.png" alt="" style={{ position: 'static', width: '16px', height: 'auto' }} /></i>
+                    <span className="sveil"><b>{p.role}</b><small>{p.line}</small></span>
+                  </>
+                ) : (
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-4 pt-14 text-white">
+                    <b className="block font-display text-[17px] font-semibold leading-tight tracking-[-0.01em]">{p.role}</b>
+                    <span className="mt-0.5 block text-[13px] text-white/75">{p.line}</span>
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -117,7 +124,7 @@ function Profile({ p, mode, onClose }: { p: Persona; mode: 'business' | 'earn'; 
               </div>
             </>
           )}
-          <Link to={earn ? '/signup' : '/business#brief'} onClick={onClose} className="btn-primary mt-8 w-full sm:w-auto">
+          <Link to={earn ? '/signup' : '/field-work#brief'} onClick={onClose} className="btn-primary mt-8 w-full sm:w-auto">
             {earn ? 'Join free' : 'Reach people like this'} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

@@ -5,6 +5,8 @@ import { BrowserRouter } from 'react-router'
 import App from './App'
 import { ToastProvider } from './components/ui'
 import './index.css'
+import './gx/gx.css'
+import './gx/gx-extra.css'
 import { MISCONFIGURED } from './lib/api'
 import { SessionProvider } from './lib/session'
 

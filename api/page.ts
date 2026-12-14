@@ -1,4 +1,4 @@
-// Public pages (/, /business, /validate, /case-studies[/<slug>], /gigs, /gigs/<id>, /brief, /rewards, /signup, /privacy, /terms) are rewritten here
+// Public pages (/, /earn, /field-work, /pricing, /validate, /case-studies[/<slug>], /gigs, /gigs/<id>, /rewards, /signup, /privacy, /terms) are rewritten here
 // by vercel.json. It serves the normal app page with that page's own title, description, link-preview tags and
 // structured data written into the HTML, so Google, Bing and link previews see them without running JavaScript.
 // Titles and descriptions come from Admin › SEO (table seo_pages), falling back to src/lib/seoDefaults.ts.

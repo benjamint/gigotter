@@ -1,4 +1,16 @@
 {
+  "redirects": [
+    {
+      "source": "/business",
+      "destination": "/field-work",
+      "permanent": true
+    },
+    {
+      "source": "/brief",
+      "destination": "/field-work#brief",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/g/:id/image",
@@ -17,16 +29,20 @@
       "destination": "/api/page?path=/"
     },
     {
-      "source": "/business",
-      "destination": "/api/page?path=/business"
+      "source": "/earn",
+      "destination": "/api/page?path=/earn"
+    },
+    {
+      "source": "/field-work",
+      "destination": "/api/page?path=/field-work"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/api/page?path=/pricing"
     },
     {
       "source": "/gigs",
       "destination": "/api/page?path=/gigs"
-    },
-    {
-      "source": "/brief",
-      "destination": "/api/page?path=/brief"
     },
     {
       "source": "/rewards",

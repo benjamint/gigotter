@@ -29,7 +29,7 @@ export function sourceName(s: string) {
 }
 const PAGES: Record<string, string> = {
   '/': 'Home', '/gigs': 'Gigs list', '/gigs/:id': 'Gig pages', '/signup': 'Sign up', '/login': 'Log in', '/me': 'My account',
-  '/me/gig/:id': 'My gig (doing the work)', '/business': 'For businesses', '/brief': 'Business brief form', '/verify': 'Verify email',
+  '/me/gig/:id': 'My gig (doing the work)', '/business': 'For businesses (old)', '/field-work': 'Field work', '/pricing': 'Pricing', '/earn': 'Earn (home)', '/brief': 'Business brief form', '/verify': 'Verify email',
   '/reset-password': 'Reset password', '/privacy': 'Privacy', '/terms': 'Terms',
 }
 const DEVICES: Record<string, string> = { mobile: 'Phone', tablet: 'Tablet', desktop: 'Computer', other: 'Other' }

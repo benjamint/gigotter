@@ -22,7 +22,7 @@ export default async function handler() {
   ])
   const skip = new Set(hidden.map((h) => h.path))
   const pages = SEO_DEFAULTS.filter((p) => !skip.has(p.path) && !['/privacy', '/terms'].includes(p.path))
-  const prio: Record<string, string> = { '/': '1.0', '/business': '0.9', '/validate': '0.9', '/research': '0.9', '/community': '0.7', '/case-studies': '0.7', '/gigs': '0.9', '/brief': '0.7' }
+  const prio: Record<string, string> = { '/': '1.0', '/field-work': '0.9', '/pricing': '0.8', '/earn': '0.8', '/validate': '0.9', '/research': '0.9', '/community': '0.7', '/case-studies': '0.7', '/gigs': '0.9' }
   const url = (loc: string, extra = '') => `  <url><loc>${loc}</loc>${extra}</url>`
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

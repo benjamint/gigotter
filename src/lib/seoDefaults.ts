@@ -23,10 +23,16 @@ export const SEO_DEFAULTS: SeoPage[] = [
     keywords: 'idea validation Ghana, focus group Accra, user research Ghana, usability testing Ghana, design thinking workshop Accra, test my app Ghana, Gen Z research Ghana, startup validation Africa',
   },
   {
-    path: '/business', label: 'For businesses',
+    path: '/field-work', label: 'Field work',
     title: 'Hire field agents & do market research in Ghana | Gigotter',
     description: 'Get customers signed up, surveys done and shops visited across Ghana: Accra, Kumasi, Takoradi, Tamale and more. Verified agents, GPS-checked proof, pay only for results.',
     keywords: 'hire field agents Ghana, market research company Ghana, survey data collection Accra, customer onboarding agents, focus groups Ghana, mystery shopping Ghana, brand activation Accra, retail audit Ghana',
+  },
+  {
+    path: '/earn', label: 'Earn (home)',
+    title: 'Earn money doing small jobs in Ghana | Gigotter',
+    description: 'Do paid gigs for real businesses: surveys, customer sign-ups, focus groups and interviews. Get verified in 5 minutes and get paid to MoMo.',
+    keywords: 'earn money Ghana, part-time jobs Ghana, student jobs Ghana, side hustle Ghana, paid gigs Accra',
   },
   {
     path: '/gigs', label: 'Open gigs',
@@ -35,8 +41,8 @@ export const SEO_DEFAULTS: SeoPage[] = [
     keywords: 'part-time jobs Ghana, paid gigs Accra, student jobs Ghana, earn money online Ghana, side hustle Ghana, jobs in Kumasi',
   },
   {
-    path: '/brief', label: 'Post a brief',
-    title: 'Get a quote for field work in Ghana | Gigotter',
+    path: '/pricing', label: 'Pricing',
+    title: 'Pricing: field work & research in Ghana | Gigotter',
     description: 'Tell us what you need done (sign-ups, surveys, store checks, interviews) and where in Ghana. We reply with a plan and a price within one working day.',
     keywords: 'field work quote Ghana, outsource surveys Ghana, data collection services Ghana, hire promoters Accra',
   },
@@ -78,8 +84,13 @@ export const SEO_DEFAULTS: SeoPage[] = [
 /** Pages search engines should never index (private, per-person or admin). */
 export const PRIVATE_PATHS = ['/admin', '/me', '/verify', '/login', '/reset-password', '/admin-invite', '/s/']
 
-export const seoFor = (path: string, rows: Omit<SeoPage, 'label'>[] = []) =>
-  rows.find((r) => r.path === path) ?? SEO_DEFAULTS.find((r) => r.path === path) ?? null
+/** Pages that moved. Titles saved in Admin › SEO under the old address still apply to the new one. */
+export const MOVED: Record<string, string> = { '/field-work': '/business', '/pricing': '/brief' }
+
+export const seoFor = (path: string, rows: Omit<SeoPage, 'label'>[] = []) => {
+  const saved = rows.find((r) => r.path === path) ?? (MOVED[path] ? rows.find((r) => r.path === MOVED[path]) : undefined)
+  return (saved ? { ...saved, path } : null) ?? SEO_DEFAULTS.find((r) => r.path === path) ?? null
+}
 
 /** Site-wide details used in search results and the Google knowledge panel. */
 export interface SeoSettings {

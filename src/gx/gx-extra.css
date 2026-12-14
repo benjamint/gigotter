@@ -1,0 +1,29 @@
+/* Additions to the ported design styles, for things the design file doesn't cover
+   (signed-in header, the header on pages that keep their old look, page background). */
+.gx.gx-root{min-height:100vh;display:flex;flex-direction:column}
+.gx.gx-root>main{flex:1}
+.gx.gx-bare{background:transparent}
+/* pages that keep their old look (Rewards, dashboard, admin): header sits in the page flow */
+.gx .top.flow{position:relative;padding-bottom:calc(20*var(--u))}
+@media(max-width:900px){.gx .top.flow{padding-bottom:16px}}
+/* signed-in account menu */
+.gx .acct{position:relative}
+.gx .acct summary{list-style:none;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--green);font:600 13px Inter}
+.gx .acct summary::-webkit-details-marker{display:none}
+.gx .acct summary i{font-style:normal}
+.gx .acct>div{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border-radius:18px;padding:8px;min-width:250px;box-shadow:0 10px 30px rgba(16,20,16,.12);z-index:30;display:grid}
+.gx .acct p{padding:10px 14px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.gx .acct p b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx .acct p small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx .acct a,.gx .acct button{display:block;padding:10px 14px;border-radius:12px;text-align:left;border:0;background:none;cursor:pointer;font:inherit;font-size:15px}
+.gx .acct a:hover,.gx .acct button:hover{background:var(--bg)}
+.gx .burger nav button{grid-column:1/-1;padding:10px 12px;border-radius:12px;text-align:left;border:0;background:none;cursor:pointer;font:inherit}
+.gx .burger nav button:hover{background:var(--bg)}
+@media(max-width:900px){.gx .acct{display:none}.gx .top .solid{margin-left:auto}}
+.gx .xb:disabled{cursor:default}
+/* our clickable people carousel on Community, in the strip-card look */
+.gx .pcard{width:12rem;height:16rem;border:0;padding:0;cursor:pointer;font:inherit}
+.gx .pcard .sveil{opacity:1;background:linear-gradient(to top,rgba(10,20,14,.8),rgba(10,20,14,.25) 40%,transparent 65%)}
+.gx .pcard .sveil small{translate:0}
+@media(max-width:820px){.gx .pcard{width:10.5rem;height:14rem}}
+.gx .seg button[aria-checked=true]{background:var(--green);color:#F3F5EE}

@@ -7,6 +7,8 @@ import { DEMO, auth, listCaseStudies, resetDemo, seo } from '../lib/api'
 import { headForPath, setSeoRows } from '../lib/head'
 import { useSession } from '../lib/session'
 import DailyPoint from './DailyPoint'
+import { Footer, Header } from '../gx/Chrome'
+import { useGxMotion } from '../gx/motion'
 import { forgetInvite, pendingInvite } from '../pages/AdminInvite'
 
 export function Logo({ className = '', light = false }: { className?: string; light?: boolean }) {
@@ -35,7 +37,16 @@ export default function Layout() {
   const [scrolled, setScrolled] = useState(false)
   const loc = useLocation()
   const nav = useNavigate()
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
+  useEffect(() => { setOpen(false); if (!loc.hash) window.scrollTo(0, 0) }, [loc.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+  // links like /field-work#brief open the page at that section (also when already on the page)
+  useEffect(() => {
+    if (!loc.hash) return
+    const id = decodeURIComponent(loc.hash.slice(1))
+    let tries = 0
+    const go = () => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth' }); else if (tries++ < 20) setTimeout(go, 100) }
+    const t = setTimeout(go, 60)
+    return () => clearTimeout(t)
+  }, [loc.key]) // eslint-disable-line react-hooks/exhaustive-deps
   // page title and search settings for each page (Admin › SEO overrides load once in the background)
   const [seoReady, setSeoReady] = useState(0)
   useEffect(() => { seo.pages().then((r) => { setSeoRows(r); setSeoReady(1) }).catch(() => {}) }, [])
@@ -82,8 +93,12 @@ export default function Layout() {
   const out = async () => { await auth.signOut(); nav('/') }
   const initials = (profile?.full_name || profile?.email || '?').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase()
 
+  const gxPage = isRedesigned(loc.pathname)
+  const root = useRef<HTMLDivElement>(null)
+  useGxMotion(root, loc.pathname)
+
   return (
-    <div className="flex min-h-screen flex-col">
+    <div ref={root} className={gxPage ? 'gx gx-root' : 'flex min-h-screen flex-col'}>
       {DEMO && (
         <div className="bg-brand-900 px-4 py-2 text-center text-xs text-white/70">
           Preview mode · data stays in this browser · admin: <span className="font-medium text-white">admin@gigotter.com / gigotteradmin</span>
@@ -92,96 +107,20 @@ export default function Layout() {
       )}
       <ScrollProgress />
       <DailyPoint />
-      {/* floating frosted pill header; hides while reading down, returns on scroll up */}
-      <header className={`sticky top-0 z-40 pt-3 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${hide ? '-translate-y-[120%]' : 'translate-y-0'}`}>
-        <div className="container-x">
-        <div className={`flex h-16 items-center justify-between rounded-full border pl-4 pr-2.5 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-500 ${scrolled || open ? 'border-line bg-white/85 shadow-[0_10px_30px_-20px_rgba(16,41,31,.35)]' : 'border-ink/[.07] bg-white/70'}`}>
-          <Logo />
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-            {groups.map((g) => ('items' in g
-              ? <NavMenu key={g.label} group={g} />
-              : (
-                <NavLink key={g.to} to={g.to} className={({ isActive }) => `relative isolate rounded-full px-4 py-2 text-sm transition ${isActive ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink'}`}>
-                  {({ isActive }) => (<>{isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-brand-50" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}<span className="inline-flex items-center gap-1.5">{g.gift && <GiftBadge />}{g.label}</span></>)}
-                </NavLink>
-              )))}
-          </nav>
-          <div className="hidden items-center gap-3 md:flex">
-            {user ? (
-              <>
-                <Link to={isAdmin ? '/admin' : '/me'} className="btn-primary btn-sm">{isAdmin ? 'Admin' : 'Dashboard'}</Link>
-                <AccountMenu initials={initials} name={profile?.full_name || profile?.email || 'Account'} email={profile?.email ?? ''} items={account} onLogout={out} />
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="btn-ghost btn-sm">Log in</Link>
-                <Link to="/business#brief" className="btn-primary btn-sm">Start a project</Link>
-              </>
-            )}
-          </div>
-          <button className="grid h-11 w-11 place-items-center rounded-full border border-ink/10 md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
-        </div>
-        </div>
-        <AnimatePresence>
-          {open && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="container-x overflow-hidden md:hidden">
-              <div className="mt-2 flex flex-col rounded-3xl border border-line bg-white px-5 py-3 shadow-[0_20px_40px_-28px_rgba(16,41,31,.4)]">
-                {groups.map((g, i) => (
-                  <motion.div key={g.label} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
-                    {'items' in g ? (
-                      <div className="border-b border-line py-3">
-                        <div className="pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-ink-muted">{g.mobile}</div>
-                        {g.items.map((it) => <NavLink key={it.to} to={it.to} className="flex items-center gap-2.5 py-2.5 text-lg font-medium">{it.gift ? <GiftBadge size="lg" /> : <it.icon className="h-5 w-5 text-ink-muted" />}{it.label}</NavLink>)}
-                      </div>
-                    ) : <NavLink to={g.to} className="flex items-center gap-2.5 border-b border-line py-4 text-lg font-medium">{g.gift && <GiftBadge size="lg" />}{g.label}</NavLink>}
-                  </motion.div>
-                ))}
-                {user && <div className="pt-4 text-xs font-medium uppercase tracking-wider text-ink-muted">Your account</div>}
-                {user && account.map((l) => <NavLink key={l.to} to={l.to} className="flex items-center gap-3 border-b border-line py-4 text-lg font-medium"><l.icon className="h-5 w-5 text-ink-muted" />{l.label}</NavLink>)}
-                {user
-                  ? <button onClick={out} className="btn-ghost mt-4" aria-label="Log out">Log out</button>
-                  : <div className="mt-4 grid grid-cols-2 gap-2"><Link to="/login" className="btn-ghost">Log in</Link><Link to="/business#brief" className="btn-primary">Start a project</Link></div>}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
+      <div className={gxPage ? '' : 'gx gx-bare'} style={{ position: 'relative', zIndex: 20 }}>
+        <Header flow={!gxPage} hasCases={hasCases} user={!!user} isAdmin={isAdmin} initials={initials} name={profile?.full_name || profile?.email || 'Account'} email={profile?.email ?? ''}
+          account={account.map(({ to, label }) => ({ to, label }))} onLogout={out} />
+      </div>
       <main className="flex-1"><Outlet /></main>
-      <footer className="mt-28 border-t border-line bg-white">
-        <div className="container-x grid gap-10 py-16 md:grid-cols-[1.5fr_1fr_1fr]">
-          <div>
-            <Logo />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-muted">Real people across Ghana. For your ideas and your business.</p>
-          </div>
-          <div className="text-sm">
-            <div className="mb-4 text-ink-muted">Solutions</div>
-            <div className="space-y-3">
-              <Link to="/validate" className="link-u block w-fit">Idea validation</Link>
-              <Link to="/research" className="link-u block w-fit">Research</Link>
-              <Link to="/business" className="link-u block w-fit">Field work</Link>
-              {hasCases && <Link to="/case-studies" className="link-u block w-fit">Case studies</Link>}
-              <Link to="/business#pricing" className="link-u block w-fit">Pricing</Link>
-              <Link to="/business#brief" className="link-u block w-fit">Start a project</Link>
-            </div>
-          </div>
-          <div className="text-sm">
-            <div className="mb-4 text-ink-muted">Earn</div>
-            <div className="space-y-3">
-              <Link to="/gigs" className="link-u block w-fit">Find work</Link>
-              <Link to="/community" className="link-u block w-fit">Our community</Link>
-              <Link to="/signup" className="link-u block w-fit">Get verified</Link>
-              <Link to="/rewards" className="link-u block w-fit">Rewards</Link>
-            </div>
-          </div>
-        </div>
-        <div className="container-x flex flex-col gap-2 border-t border-line py-6 text-xs text-ink-muted sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} Gigotter. Accra, Ghana.</span>
-          <span className="flex gap-5"><Link to="/privacy" className="link-u hover:text-ink">Privacy</Link><Link to="/terms" className="link-u hover:text-ink">Terms</Link><span className="hidden sm:inline">ID documents are stored privately and used only for verification.</span></span>
-        </div>
-      </footer>
+      <div className={gxPage ? '' : 'gx gx-bare'}><Footer hasCases={hasCases} /></div>
     </div>
   )
 }
+
+/** Public pages that use the redesign. Everything else (Rewards, dashboard, verification, admin) keeps its look. */
+const GX_EXACT = ['/', '/earn', '/validate', '/field-work', '/pricing', '/research', '/gigs', '/community', '/case-studies', '/signup', '/login', '/privacy', '/terms']
+const GX_PREFIX = ['/research/', '/gigs/', '/case-studies/']
+export const isRedesigned = (path: string) => GX_EXACT.includes(path) || GX_PREFIX.some((p) => path.startsWith(p))
 
 function AccountMenu({ initials, name, email, items, onLogout }: {
   initials: string; name: string; email: string; items: { to: string; label: string; icon: ComponentType<{ className?: string }> }[]; onLogout: () => void

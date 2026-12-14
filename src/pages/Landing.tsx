@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Check, IdCard, ScanSearch, UserCheck } from 'lucide-react'
+import { ArrowRight, Check, IdCard, ScanSearch, UserCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import GigCard from '../components/GigCard'
 import People from '../components/People'
@@ -51,19 +51,16 @@ export default function Landing() {
       {/* ───────── TWO SIDES ───────── */}
       <section className="container-x py-24 md:py-32">
         <div className="grid gap-4 lg:grid-cols-2">
-          <Side tone="bg-brand-50" tag="For businesses" title="Hear from real people. Get work done."
+          <Side tone="bg-brand-50" tag="For businesses" title="Hear from real people."
             img={IMG.teamReview} alt="Three people reviewing results together"
-            links={[
-              ['/validate', 'Idea validation', 'Test it before you build it'],
-              ['/research', 'Research', 'Interviews, tests and surveys'],
-              ['/business', 'Field work', 'Sign-ups, surveys and shop visits'],
-            ]}
+            body="Test ideas, run research and get field work done, with people we check."
+            points={['Idea validation', 'Research', 'Field work']}
             cta={['/business#brief', 'Start a project']} />
-          <Side tone="bg-[#d6e4d9]" tag="For earners" title="Paid work that fits your day." delay={0.06}
+          <Side tone="bg-[#d6e4d9]" tag="For earners" title="Earn on your time." delay={0.06}
             img={IMG.streetChat} alt="Young people going over a job sheet outdoors"
-            points={['Get checked once', 'Pick a job', 'Get paid to MoMo']}
-            links={[['/community', 'Who can join', 'Students and adults 18+ in Ghana']]}
-            cta={[earn, 'Find paid work']} />
+            body="Share your view or do small jobs for real businesses, paid to MoMo."
+            points={['Get checked once', 'Pick a job near you or online', 'Open to everyone 18+ in Ghana']}
+            cta={[earn, 'Find work']} />
         </div>
       </section>
 
@@ -170,30 +167,23 @@ export default function Landing() {
   )
 }
 
-function Side({ tone, tag, title, img, alt, points, links, cta, delay = 0 }: {
+function Side({ tone, tag, title, img, alt, body, points, cta, delay = 0 }: {
   tone: string; tag: string; title: string; img: string; alt: string
-  points?: string[]; links: [string, string, string][]; cta: [string, string]; delay?: number
+  body: string; points: string[]; cta: [string, string]; delay?: number
 }) {
   return (
     <Reveal delay={delay} className="h-full">
-      <div className={`flex h-full flex-col rounded-[28px] p-7 md:p-10 ${tone}`}>
-        <span className="w-fit rounded-full bg-white px-3 py-1 text-xs font-medium">{tag}</span>
-        <h2 className="mt-5 text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.05] tracking-[-0.035em]">{title}</h2>
-        {points && (
-          <ul className="mt-6 grid gap-2.5 text-[15px]">
+      <div className={`flex h-full flex-col overflow-hidden rounded-[28px] ${tone}`}>
+        <ZoomPhoto src={img} alt={alt} className="aspect-[16/10] w-full !rounded-none" />
+        <div className="flex flex-1 flex-col p-7 md:p-10">
+          <span className="w-fit rounded-full bg-white px-3 py-1 text-xs font-medium">{tag}</span>
+          <h2 className="mt-5 text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.05] tracking-[-0.035em]">{title}</h2>
+          <p className="mt-3 max-w-md text-[17px] text-ink-muted">{body}</p>
+          <ul className="mb-8 mt-6 grid gap-2.5 text-[15px]">
             {points.map((p) => <li key={p} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0" />{p}</li>)}
           </ul>
-        )}
-        <div className="mt-6 grid gap-2">
-          {links.map(([to, t, d]) => (
-            <Link key={to} to={to} className="group flex items-center justify-between gap-4 rounded-2xl bg-white/70 px-5 py-4 transition hover:bg-white">
-              <span><b className="block font-semibold">{t}</b><span className="text-sm text-ink-muted">{d}</span></span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </Link>
-          ))}
+          <Link to={cta[0]} className="btn-primary mt-auto w-fit">{cta[1]} <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <Link to={cta[0]} className="btn-primary mt-6 w-fit">{cta[1]} <ArrowRight className="h-4 w-4" /></Link>
-        <ZoomPhoto src={img} alt={alt} className="mt-8 h-56 !rounded-[20px] md:h-64" />
       </div>
     </Reveal>
   )

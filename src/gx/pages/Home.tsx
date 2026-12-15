@@ -55,8 +55,8 @@ export default function Home() {
       <section className="hero2">
         <div className="wrap">
           <div className="who in2" role="group" aria-label="I am here to">
-            <button type="button" aria-pressed={mode === 'biz'} onClick={() => swap('biz')}>I need work done</button>
             <button type="button" aria-pressed={mode === 'earn'} onClick={() => swap('earn')}>I want to earn</button>
+            <button type="button" aria-pressed={mode === 'biz'} onClick={() => swap('biz')}>I need work done</button>
           </div>
           <h1 className={sw('h1x')}>{m.h.map((x) => <span key={x} style={swapped ? { animation: 'none' } : undefined}>{x}</span>)}</h1>
           <p className={sw('hsub in3')}>{m.s}</p>

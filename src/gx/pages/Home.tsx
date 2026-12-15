@@ -10,7 +10,7 @@ import { Arrow, FaqSection, GigTile, Ill, Quotes, photo } from '../kit'
 type Mode = 'biz' | 'earn'
 const MODES: Record<Mode, { h: [string, string]; s: string }> = {
   biz: { h: ['Get things done on the ground', 'in Ghana.'], s: 'Reach real people for customer outreach, idea testing, shop visits and more. We recruit and verify our network ourselves, so you can find the right people and get reliable results.' },
-  earn: { h: ['Do gigs. Get paid.', 'Straight to your MoMo.'], s: 'Students and non-students across Ghana: join focus groups, test new apps or sign up shops near you. See the pay before you start. Free to join.' },
+  earn: { h: ['Do gigs.', 'Get paid straight to MoMo.'], s: 'Students and non-students across Ghana: find paid gigs near you. Join focus groups, test apps or visit local shops. See the pay before you start. It’s free to join.' },
 }
 
 /** Up to four rewards for the teaser, like the design: the welcome airtime, a voucher, the T-shirt and the tote when we have them. */

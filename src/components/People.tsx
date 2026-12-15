@@ -3,7 +3,11 @@ import { ArrowRight, Check, UserRound, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
-import { PERSONAS, personaImg, personaPlain, type Persona } from '../lib/personas'
+import { PERSONAS as ALL, personaImg, personaPlain, type Persona } from '../lib/personas'
+
+/** People waiting for new full-body photos are left out of the carousels until their photos arrive. */
+const AWAITING_PHOTOS = ['pharmacist']
+const PERSONAS = ALL.filter((p) => !AWAITING_PHOTOS.includes(p.slug))
 
 /** Portrait that tries /images/people/<slug>.jpg, then the persona's fallback photo, then a clean placeholder. */
 function Portrait({ p, className = '' }: { p: Persona; className?: string }) {
@@ -13,7 +17,7 @@ function Portrait({ p, className = '' }: { p: Persona; className?: string }) {
   return (
     <div className={`${/\babsolute\b/.test(className) ? '' : 'relative'} overflow-hidden ${className}`} style={{ backgroundColor: p.tone }}>
       {src ? (
-        <img src={src} alt={p.role} loading="lazy" onError={() => setI((n) => n + 1)} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={src} alt={p.role} loading="lazy" onError={() => setI((n) => n + 1)} className="absolute inset-0 h-full w-full object-cover object-[50%_12%]" />
       ) : (
         <div className="absolute inset-0 grid place-items-center pb-16 text-brand-900/15">
           <UserRound className="h-20 w-20" strokeWidth={1} />
@@ -134,7 +138,7 @@ function Profile({ p, mode, onClose }: { p: Persona; mode: 'business' | 'earn'; 
         initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="relative grid max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-[28px] bg-white sm:grid-cols-[.9fr_1.1fr] sm:rounded-[28px]">
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow"><X className="h-4 w-4" /></button>
-        <Portrait p={p} className="h-56 sm:h-auto sm:min-h-[420px]" />
+        <Portrait p={p} className="h-72 sm:h-auto sm:min-h-[420px]" />
         <div className="p-6 sm:p-8">
           <h3 className="text-[28px] leading-tight tracking-[-0.03em]">{p.role}</h3>
           <p className="mt-1 text-ink-muted">{p.line}</p>

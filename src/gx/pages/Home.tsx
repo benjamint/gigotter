@@ -9,7 +9,7 @@ import { Arrow, FaqSection, GigTile, Ill, Quotes, photo } from '../kit'
 
 type Mode = 'biz' | 'earn'
 const MODES: Record<Mode, { h: [string, string]; s: string }> = {
-  biz: { h: ['Real people in Ghana.', 'Real answers for your business.'], s: 'Verified people test your idea, sign up your customers and check shops on the ground. You get photos, recordings and findings, and pay only for work that passes our check.' },
+  biz: { h: ['Get things done on the ground', 'in Ghana.'], s: 'Reach real people for customer outreach, idea testing, shop visits and more. We recruit and verify our network ourselves, so you can find the right people and get reliable results.' },
   earn: { h: ['Do gigs. Get paid.', 'Straight to your MoMo.'], s: 'Students and non-students across Ghana: join focus groups, test new apps or sign up shops near you. See the pay before you start. Free to join.' },
 }
 

@@ -45,7 +45,6 @@ export default function People({ mode = 'business', items = PERSONAS, gx = false
                 <Plain p={p} />
                 {gx ? (
                   <>
-                    <i className="sbadge" aria-hidden="true"><img src="/logo-otter.png" alt="" style={{ position: 'static', width: '16px', height: 'auto' }} /></i>
                     <span className="sveil"><b>{p.role}</b><small>{p.line}</small></span>
                   </>
                 ) : (
@@ -81,7 +80,6 @@ export function PeopleStrip({ mode = 'business', items = PERSONAS, className = '
       <button type="button" className="scard pstrip group" tabIndex={dup ? -1 : undefined} onClick={() => setOpen(p)} aria-label={dup ? undefined : `${p.role}: ${p.line}`}>
         <Portrait p={p} className="absolute inset-0" />
         <Plain p={p} />
-        <i className="sbadge" aria-hidden="true"><img src="/logo-otter.png" alt="" style={{ position: 'static', width: '16px', height: 'auto' }} /></i>
         <span className="sveil"><b>{p.role}</b><small>{p.line}</small><em aria-hidden="true"><ArrowRight style={{ width: 14, height: 14, transform: 'rotate(-45deg)' }} /></em></span>
       </button>
     </li>

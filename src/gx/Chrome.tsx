@@ -37,7 +37,7 @@ export function Header({ flow, hasCases, user, isAdmin, initials, name, email, a
             {hasCases && <Link to="/case-studies">Case studies<small>Projects we've run</small></Link>}
           </div></details>
           <details className="dd"><summary>Earn with us</summary><div>
-            <Link to="/earn">How earning works<small>Gigs, MoMo pay, rewards</small></Link><Link to="/gigs">Find paid work<small>Open gigs, paid to MoMo</small></Link>
+            <Link to="/gigs">Find paid work<small>Open gigs, paid to MoMo</small></Link><Link to="/earn">How earning works<small>Gigs, MoMo pay, rewards</small></Link>
             <Link to="/community">Our community<small>Who's on Gigotter</small></Link>
             {!user && <Link to="/signup">Get verified<small>Free, about two minutes</small></Link>}
           </div></details>
@@ -63,7 +63,7 @@ export function Header({ flow, hasCases, user, isAdmin, initials, name, email, a
         )}
         <details className="burger"><summary aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M2 5h14M2 13h14" /></svg></summary><nav aria-label="Mobile">
           <b>For businesses</b><Link to="/validate">Idea validation</Link><Link to="/research">Research</Link><Link to="/field-work">Field work</Link><Link to="/pricing">Pricing</Link>{hasCases && <Link to="/case-studies">Case studies</Link>}
-          <b>Earn with us</b><Link to="/earn">How earning works</Link><Link to="/gigs">Find paid work</Link><Link to="/community">Our community</Link>{!user && <Link to="/signup">Get verified</Link>}<Link to="/rewards">Rewards</Link>
+          <b>Earn with us</b><Link to="/gigs">Find paid work</Link><Link to="/earn">How earning works</Link><Link to="/community">Our community</Link>{!user && <Link to="/signup">Get verified</Link>}<Link to="/rewards">Rewards</Link>
           {user ? <><b>Your account</b>{account.map((a) => <Link key={a.to} to={a.to}>{a.label}</Link>)}<button type="button" onClick={onLogout}>Log out</button></> : <Link to="/login">Log in</Link>}
         </nav></details>
       </div>
@@ -95,7 +95,7 @@ export function Footer({ hasCases }: { hasCases: boolean }) {
         <div className="foot">
           <div><b style={{ font: "700 22px 'Inter Tight'", letterSpacing: '-.03em', display: 'flex', alignItems: 'center', gap: '10px' }}><img src="/logo-otter.png" alt="" width="34" height="42" />Gigotter</b>Real people across Ghana to test your ideas and get work done on the ground.<br />hello@gigotter.com</div>
           <div><b>For businesses</b><Link to="/validate">Idea validation</Link><Link to="/research">Research</Link><Link to="/field-work">Field work</Link><Link to="/pricing">Pricing</Link><Link to="/field-work#brief">Start a project</Link></div>
-          <div><b>Earn with us</b><Link to="/earn">How earning works</Link><Link to="/gigs">Find paid work</Link><Link to="/community">Our community</Link><Link to="/signup">Get verified</Link><Link to="/rewards">Rewards</Link></div>
+          <div><b>Earn with us</b><Link to="/gigs">Find paid work</Link><Link to="/earn">How earning works</Link><Link to="/community">Our community</Link><Link to="/signup">Get verified</Link><Link to="/rewards">Rewards</Link></div>
           <div><b>Company</b>{hasCases && <Link to="/case-studies">Case studies</Link>}<Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/login">Log in</Link></div>
         </div>
         <div className="legal2"><span>© {new Date().getFullYear()} Gigotter. Accra, Ghana.</span><span>ID documents are stored privately and used only for verification.</span></div>

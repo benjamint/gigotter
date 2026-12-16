@@ -67,7 +67,7 @@ export default function Community() {
       </div></section>
 
       <section className="sec tight"><div className="wrap">
-        <div className="chead rv"><div className="eb">Panel breakdown</div><h2>Who's in the panel.</h2><p><span className="sample">Sample figures</span></p></div>
+        <div className="chead rv"><div className="eb">Panel breakdown</div><h2>Who's in the panel.</h2></div>
         <Breakdown />
       </div></section>
 

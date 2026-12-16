@@ -26,7 +26,7 @@ const shortName = (n: string) => n.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\bUGi
 /** Home, for businesses ("/") or earners ("/earn"). The switch swaps the hero, the photo strip and the sections below. */
 export default function Home() {
   const loc = useLocation()
-  const initial: Mode = loc.pathname === '/earn' ? 'earn' : 'biz'
+  const initial: Mode = 'earn' // the home page opens on "I want to earn"; businesses switch with the toggle
   const [mode, setMode] = useState<Mode>(initial)
   const [out, setOut] = useState(false)
   const [swapped, setSwapped] = useState(false)

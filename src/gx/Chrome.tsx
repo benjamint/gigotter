@@ -71,7 +71,7 @@ export function Header({ flow, hasCases, user, isAdmin, initials, name, email, a
   )
 }
 
-const EARN_PAGES = ['/earn', '/gigs', '/community', '/rewards']
+const EARN_PAGES = ['/', '/earn', '/gigs', '/community', '/rewards']
 /** The green footer. Its top row speaks to businesses or earners depending on the page. */
 export function Footer({ hasCases }: { hasCases: boolean }) {
   const { pathname } = useLocation()
